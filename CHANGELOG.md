@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Lighter updates while editing
+
+- Disk menüsü › theme settings: a slider or colour picker sends its value when the drag ends or the picker closes, not
+  on every input event. A 30-step drag used to make 30 `theme.setting` calls, each a project clone for undo, a Fluid
+  render, a full state push and a preview reload; now it makes one. The slider's number follows the drag locally.
+- `Session.SetSetting`: repeated changes of one setting within 1,5 s (arrow keys on a slider) make one undo step, so a
+  single adjustment no longer fills the 100-step history.
+- `KeyStore`: the decrypted keys are kept in memory and read again only when `keys.dat` changes (time and size). Every
+  view update asked for all six keys, each a file read and a DPAPI decrypt.
+- Analysis progress pushes the view at most ten times a second instead of once per file.
+
 ## 0.3.1 — Films found by a looser name, frame thumbnails, full-screen preview
 
 - `Tmdb` search: TMDB wants every word of the query in the title, so a file named differently in its last words

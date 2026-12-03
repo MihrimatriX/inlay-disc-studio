@@ -287,6 +287,21 @@ public sealed class OnlineTests : IDisposable
         new KeyStore(path).Get("tmdb").Should().BeNull();
     }
 
+    [Fact]
+    public void Keys_are_cached_until_the_file_changes()
+    {
+        var path = Path.Combine(_dir, "keys-cache.dat");
+        var a = new KeyStore(path);
+        var b = new KeyStore(path);
+        a.Get("tmdb").Should().BeNull();
+        b.Set("tmdb", "first");
+        a.Get("tmdb").Should().Be("first");
+        b.Set("tmdb", "second-and-longer");
+        a.Get("tmdb").Should().Be("second-and-longer");
+        File.Delete(path);
+        a.Get("tmdb").Should().BeNull();
+    }
+
     /// <summary>Records requests; answers JSON by URL (images get a tiny JPEG).</summary>
     sealed class Capture(Action<HttpRequestMessage>? onRequest, Func<HttpRequestMessage, string?>? reply = null) : HttpMessageHandler
     {

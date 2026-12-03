@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { call } from "./host";
 import { t } from "./i18n";
 import type { Setting } from "./types";
@@ -36,14 +37,8 @@ function Field({ s, set }: { s: Setting; set: (v: unknown) => void }) {
             {s.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select></label>
       ) : <Text s={s} set={set} />;
-    case "range": {
-      const v = typeof s.value === "number" ? s.value : Number(s.value ?? s.min ?? 0);
-      return (
-        <label className={css.field} htmlFor={id}><span className={css.name}>{s.label} <span className="num">{v}{s.unit ?? ""}</span></span>
-          <input id={id} type="range" className={css.range} min={s.min} max={s.max} step={s.step ?? 1} value={v}
-            onChange={(e) => set(Number(e.target.value))} /></label>
-      );
-    }
+    case "range":
+      return <Range s={s} id={id} set={set} />;
     case "color": {
       const auto = typeof s.value !== "string" || s.value.startsWith("auto");
       return (
@@ -51,7 +46,7 @@ function Field({ s, set }: { s: Setting; set: (v: unknown) => void }) {
           <span className={css.color}>
             <label className={css.row}><input type="checkbox" className={ui.check} checked={auto}
               onChange={(e) => set(e.target.checked ? "auto" : "#f6f2ec")} />{t("builder.settings.auto")}</label>
-            {!auto && <input type="color" aria-label={s.label} className={css.swatch} value={String(s.value)} onChange={(e) => set(e.target.value)} />}
+            {!auto && <Swatch label={s.label} value={String(s.value)} set={set} />}
           </span></div>
       );
     }
@@ -77,4 +72,42 @@ function Text({ s, set }: { s: Setting; set: (v: unknown) => void }) {
       <input className={ui.input} defaultValue={String(s.value ?? "")} key={String(s.value ?? "")}
         onBlur={(e) => e.target.value !== String(s.value ?? "") && set(e.target.value)} /></label>
   );
+}
+
+/** Follows the committed value from the host unless the user is mid-change. */
+function useDraft<T>(value: T) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  return [draft, setDraft] as const;
+}
+
+/** Calls `commit` on the native change event: the end of a drag, a keyboard step, or the colour picker closing.
+ *  React's onChange is the input event, which fired a full theme render and preview reload for every pixel dragged. */
+function useCommit(commit: (el: HTMLInputElement) => void) {
+  const ref = useRef<HTMLInputElement>(null);
+  const latest = useRef(commit);
+  latest.current = commit;
+  useEffect(() => {
+    const el = ref.current!;
+    const fn = () => latest.current(el);
+    el.addEventListener("change", fn);
+    return () => el.removeEventListener("change", fn);
+  }, []);
+  return ref;
+}
+
+function Range({ s, id, set }: { s: Setting; id: string; set: (v: unknown) => void }) {
+  const [v, setV] = useDraft(typeof s.value === "number" ? s.value : Number(s.value ?? s.min ?? 0));
+  const ref = useCommit((el) => set(Number(el.value)));
+  return (
+    <label className={css.field} htmlFor={id}><span className={css.name}>{s.label} <span className="num">{v}{s.unit ?? ""}</span></span>
+      <input ref={ref} id={id} type="range" className={css.range} min={s.min} max={s.max} step={s.step ?? 1} value={v}
+        onChange={(e) => setV(Number(e.target.value))} /></label>
+  );
+}
+
+function Swatch({ label, value, set }: { label: string; value: string; set: (v: unknown) => void }) {
+  const [v, setV] = useDraft(value);
+  const ref = useCommit((el) => el.value !== value && set(el.value));
+  return <input ref={ref} type="color" aria-label={label} className={css.swatch} value={v} onChange={(e) => setV(e.target.value)} />;
 }
