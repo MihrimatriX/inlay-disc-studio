@@ -16,6 +16,8 @@
 - Rows and "Bu film hangisi?" candidates without a poster show the kind's icon instead of an empty box.
 - "Bu film hangisi?": the chosen candidate keeps an accent ring while the lookup runs, and the other choices wait.
 - Screens fade in (180 ms, 4 px rise) when they open; reduced motion turns it off.
+- CI and releases pin FFmpeg to BtbN `autobuild-2026-10-31-12-59` (n8.1.3-27) instead of `latest`: the n8.1.4 build of
+  2026-12 segfaults in libkvazaar, so the HEVC fixtures could not be made and eight media tests failed.
 
 ## 0.3.1 — Films found by a looser name, frame thumbnails, full-screen preview
 
