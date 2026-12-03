@@ -19,6 +19,14 @@ jobs:
           gh release download latest --repo BtbN/FFmpeg-Builds -p 'ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip' -p checksums.sha256 -D tools/dl
           (cd tools/dl && grep 'n8.1-latest-win64-lgpl-shared-8.1.zip' checksums.sha256 | sha256sum -c -)
           unzip -q tools/dl/*.zip -d tools && mv tools/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1 tools/ffmpeg
+      - name: FFmpeg diagnostics (temporary)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        continue-on-error: true
+        run: |
+          gh api 'repos/BtbN/FFmpeg-Builds/releases?per_page=40' --jq '.[] | "\(.tag_name) \(.published_at) \([.assets[].name | select(test("n8.1.*win64-lgpl-shared"))] | join(","))"'
+          tools/ffmpeg/bin/ffmpeg.exe -hide_banner -version | head -3
+          tools/ffmpeg/bin/ffmpeg.exe -hide_banner -v verbose -y -f lavfi -i testsrc2=size=320x240:rate=25:duration=2 -c:v libkvazaar "$RUNNER_TEMP/k.mkv"; echo "exit=$?"
       - name: Launcher (NativeAOT, must stay ≤ 10 MB)
         shell: pwsh
         run: |
