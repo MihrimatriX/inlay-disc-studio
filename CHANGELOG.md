@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — Lighter updates while editing
+## Unreleased — Lighter updates while editing, analysis and match feedback
 
 - Disk menüsü › theme settings: a slider or colour picker sends its value when the drag ends or the picker closes, not
   on every input event. A 30-step drag used to make 30 `theme.setting` calls, each a project clone for undo, a Fluid
@@ -10,6 +10,12 @@
 - `KeyStore`: the decrypted keys are kept in memory and read again only when `keys.dat` changes (time and size). Every
   view update asked for all six keys, each a file read and a DPAPI decrypt.
 - Analysis progress pushes the view at most ten times a second instead of once per file.
+- Disk içeriği while analysing: the toolbar note gives the percentage ("İçerik inceleniyor… %42"), a 2 px accent bar
+  runs along the panel's top edge, and two shimmering placeholder rows stand where the next items will land (the
+  "İçerik inceleniyor" paragraph under an empty table is gone).
+- Rows and "Bu film hangisi?" candidates without a poster show the kind's icon instead of an empty box.
+- "Bu film hangisi?": the chosen candidate keeps an accent ring while the lookup runs, and the other choices wait.
+- Screens fade in (180 ms, 4 px rise) when they open; reduced motion turns it off.
 
 ## 0.3.1 — Films found by a looser name, frame thumbnails, full-screen preview
 

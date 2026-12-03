@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { call } from "./host";
-import { t } from "./i18n";
+import { currentLocale, t } from "./i18n";
 import { pickFiles } from "./actions";
 import { size } from "./format";
 import { Icon } from "./icons";
@@ -48,11 +48,16 @@ export function Content({ view, go, actions }: { view: View; go: (s: Screen) => 
         <button className={ui.toolFilled} onClick={pickFiles}><Icon name="add" size={15} stroke={2} />{t("builder.content.add")}</button>
         <button className={ui.tool} onClick={remove} disabled={selected.length === 0}><Icon name="remove" size={15} stroke={2} />{t("builder.content.remove")}</button>
         <div className={ui.spacer} />
-        {view.phase === "analyzing" && <span className={ui.note} role="status">{t("builder.content.analyzing")}</span>}
+        {view.phase === "analyzing" && (
+          <span className={ui.note} role="status">{t("builder.content.analyzing")}{view.progress != null && <span className="num"> {percent(view.progress)}</span>}</span>
+        )}
         <button className={ui.toolLined} onClick={() => go("menu")} disabled={!view.menu}><Icon name="screen" size={15} stroke={1.8} />{t("builder.menu.title")}</button>
       </div>
 
       <main className={drop.over ? css.mainOver : css.main} {...drop.props}>
+        {view.phase === "analyzing" && (
+          <div className={css.busy} aria-hidden="true"><span style={{ width: `${Math.round((view.progress ?? 0) * 100)}%` }} /></div>
+        )}
         {view.project.missing.length > 0 && <Missing view={view} />}
         <div className={css.scroll}>
           <table ref={table} className={css.table} onKeyDown={onKey}>
@@ -70,9 +75,15 @@ export function Content({ view, go, actions }: { view: View; go: (s: Screen) => 
                   onMenu={(e) => { if (r.parent) return; e.preventDefault(); setSelected([r.id]); setMenu({ id: r.id, x: e.clientX, y: e.clientY }); }}
                   onRename={async (title) => { setRenaming(null); if (title !== null) await call("content.rename", { id: r.id, title }); }} />
               ))}
+              {view.phase === "analyzing" && [0, 1].map((i) => (
+                <tr key={`skeleton-${i}`} className={css.skeleton} aria-hidden="true">
+                  <td><span className={css.name}><span className={css.thumbBox} /><span className={css.titleCell}><i style={{ width: 220 - i * 60 }} /><i style={{ width: 120 }} /></span></span></td>
+                  <td><i style={{ width: 56 }} /></td>
+                  <td><i style={{ width: 64, marginLeft: "auto" }} /></td>
+                </tr>
+              ))}
             </tbody>
           </table>
-          {view.rows.length === 0 && view.phase === "analyzing" && <p className={css.empty}>{t("builder.content.analyzing")}</p>}
         </div>
         <div className={css.drop}>{t("builder.content.drop")}</div>
       </main>
@@ -95,7 +106,7 @@ function RowView({ row, selected, renaming, onSelect, onMenu, onRename }: {
         <td>
           <span className={css.name}>
             {row.thumb ? <img src={row.thumb} alt="" className={row.accent ? css.thumbMain : css.thumb} loading="lazy" />
-              : <span className={css.thumbBox} aria-hidden="true">{row.badge}</span>}
+              : <span className={css.thumbBox} aria-hidden="true">{row.badge || <Icon name={KIND_ICON[row.kind] ?? "data"} size={18} />}</span>}
             <span className={css.titleCell}>
               {renaming ? <Rename initial={row.title} done={onRename} />
                 : row.accent ? <b className={css.title}>{row.title}</b> : <span>{row.title}</span>}
@@ -165,3 +176,7 @@ function Missing({ view }: { view: View }) {
     </div>
   );
 }
+
+const KIND_ICON: Record<string, string> = { movie: "movie", series: "movie", album: "music", gallery: "photo", app: "app", document: "data" };
+
+const percent = (v: number) => new Intl.NumberFormat(currentLocale(), { style: "percent", maximumFractionDigits: 0 }).format(v);
