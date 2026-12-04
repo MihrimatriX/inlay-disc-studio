@@ -2,6 +2,10 @@
 /* Başlangıç only: the accent glow in the bottom-right corner (glow token). */
 .appGlow { composes: app; background: var(--glow); }
 
+/* Each screen fades in when it opens (§11: the screens flow into each other); reduced motion turns it off (base.css). */
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: enter 0.18s ease-out; }
+@keyframes enter { from { opacity: 0; translate: 0 4px; } }
+
 .error {
   position: fixed;
   left: 50%;

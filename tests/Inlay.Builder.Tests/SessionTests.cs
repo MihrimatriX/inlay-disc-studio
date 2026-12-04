@@ -135,6 +135,21 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Stepping_one_setting_makes_one_undo_step()
+    {
+        await _s.Add([Photos()]);
+        await _s.SetMenu(new MenuEdit(Remote: false));
+        foreach (var n in new[] { 2, 3, 4, 5 }) await _s.SetSetting("columns", JsonSerializer.SerializeToElement(n));
+        Columns().Should().Be(5);
+        await _s.Undo();
+        Columns().Should().BeNull("four quick steps of one slider undo together, back to before the first");
+        JsonDocument.Parse(_s.Data()).RootElement.GetProperty("disc").GetProperty("remote").GetBoolean().Should().BeFalse("the edit before them stays");
+
+        int? Columns() => JsonDocument.Parse(_s.Data()).RootElement.GetProperty("theme").TryGetProperty("settings", out var st)
+            && st.TryGetProperty("columns", out var c) ? c.GetInt32() : null;
+    }
+
+    [Fact]
     public async Task Sections_can_be_reordered_renamed_and_hidden()
     {
         await _s.Add([Photos("Kapadokya"), Photos("Ege", 4)]);

@@ -92,7 +92,7 @@ export function App() {
   return (
     <>
       <div className={screen === "start" ? css.appGlow : css.app} inert={!!job || settings}>
-        {body}
+        <div key={screen} className={css.screen}>{body}</div>
         {view.error && <div role="alert" className={css.error}>{t("builder.error")}: {view.error}</div>}
       </div>
       {settings && <Settings view={view} close={() => setSettings(false)} />}

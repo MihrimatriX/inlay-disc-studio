@@ -105,6 +105,7 @@ public sealed partial class Session
     async Task Step(Stack<DiscProject> from, Stack<DiscProject> to)
     {
         if (from.Count == 0) return;
+        _lastSetting = default;
         var before = Project;
         to.Push(Project.Clone());
         Project = from.Pop();
@@ -122,10 +123,14 @@ public sealed partial class Session
         return Stage.Render;
     }
 
-    async Task Mutate(Action<DiscProject> change, Stage stage)
+    async Task Mutate(Action<DiscProject> change, Stage stage, bool snapshot = true)
     {
-        _undo.Push(Project.Clone());
-        if (_undo.Count > 100) { var keep = _undo.Take(100).Reverse().ToList(); _undo.Clear(); keep.ForEach(_undo.Push); }
+        _lastSetting = default;
+        if (snapshot)
+        {
+            _undo.Push(Project.Clone());
+            if (_undo.Count > 100) { var keep = _undo.Take(100).Reverse().ToList(); _undo.Clear(); keep.ForEach(_undo.Push); }
+        }
         _redo.Clear();
         change(Project);
         await Rebuild(stage);
@@ -209,11 +214,22 @@ public sealed partial class Session
         if (e.Icon is { } i) p.Icon = i.Length == 0 ? null : i;
     }, e.Title is not null ? Stage.Compose : Stage.Render);
 
-    public Task SetSetting(string key, JsonElement value) => Mutate(p =>
+    /// <summary>A theme setting; repeated changes of one setting within a moment (arrow keys on a slider, a colour
+    /// picker) make a single undo step instead of filling the history.</summary>
+    public Task SetSetting(string key, JsonElement value)
     {
-        if (p.Settings.TryGetValue(key, out var old) && old.ValueKind == JsonValueKind.String) p.Files.Remove(old.GetString()!);
-        if (value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) p.Settings.Remove(key); else p.Settings[key] = value.Clone();
-    }, Stage.Render);
+        var now = Environment.TickCount64;
+        var again = _lastSetting.Key == key && now - _lastSetting.At < 1500 && _undo.Count > 0 && _redo.Count == 0;
+        var task = Mutate(p =>
+        {
+            if (p.Settings.TryGetValue(key, out var old) && old.ValueKind == JsonValueKind.String) p.Files.Remove(old.GetString()!);
+            if (value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) p.Settings.Remove(key); else p.Settings[key] = value.Clone();
+        }, Stage.Render, snapshot: !again);
+        _lastSetting = (key, now);
+        return task;
+    }
+
+    (string? Key, long At) _lastSetting;
 
     public Task SetSections(IReadOnlyList<SectionEdit> sections) => Mutate(p => p.Sections = sections.ToList(), Stage.Render);
 
@@ -370,7 +386,17 @@ public sealed partial class Session
             {
                 (_phase, _progress) = ("analyzing", 0);
                 Publish();
-                var progress = new Progress<double>(v => { if (!ct.IsCancellationRequested) { _progress = v * 0.8; Publish(); } });
+                // One view per file analysed was hundreds of full state pushes on a big folder; ten a second is enough for the bar.
+                var shown = 0L;
+                var progress = new Progress<double>(v =>
+                {
+                    if (ct.IsCancellationRequested) return;
+                    _progress = v * 0.8;
+                    var now = Environment.TickCount64;
+                    if (v < 1 && now - shown < 100) return;
+                    shown = now;
+                    Publish();
+                });
                 var roots = Project.Sources.Where(s => Directory.Exists(s) || File.Exists(s)).ToList();
                 _analysis = await Task.Run(() => Analyzer.Run(roots, Project.Kinds, progress, ct, Project.Excluded), ct);
             }

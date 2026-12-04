@@ -39,14 +39,14 @@ scripts/                          generators, screenshots, probes, packaging
 | Node.js | 22 or newer | `npm ci` installs the exact versions in `package-lock.json` |
 | Visual Studio Build Tools | "Desktop development with C++" | NativeAOT links `Baslat.exe` with the MSVC linker; `vswhere.exe` must be on `PATH` (see below) |
 | WebView2 Runtime | evergreen | preinstalled on Windows 11 |
-| FFmpeg | BtbN `ffmpeg-n8.1-latest-win64-lgpl-shared-8.1` in `tools/ffmpeg` | or set `INLAY_FFMPEG_DIR` to a folder with `ffmpeg.exe`/`ffprobe.exe`. **LGPL build only** (ADR 0008) |
+| FFmpeg | BtbN `ffmpeg-n8.1.3-27-g8dca1586f4-win64-lgpl-shared-8.1` (release `autobuild-2026-10-31-12-59`) in `tools/ffmpeg` | or set `INLAY_FFMPEG_DIR` to a folder with `ffmpeg.exe`/`ffprobe.exe`. **LGPL build only** (ADR 0008) |
 | LibVLC | NuGet `VideoLAN.LibVLC.Windows` 3.0.23 | restored to `%USERPROFILE%\.nuget\packages` by `dotnet restore`; or set `INLAY_LIBVLC_DIR` |
 | Windows SDK | 10.0.26100 | only for signing the installer (`signtool`) |
 
 FFmpeg, as CI fetches it:
 
 ```bash
-gh release download latest --repo BtbN/FFmpeg-Builds -p 'ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip' -p checksums.sha256 -D tools/dl
+gh release download autobuild-2026-10-31-12-59 --repo BtbN/FFmpeg-Builds -p 'ffmpeg-n8.1.3-27-g8dca1586f4-win64-lgpl-shared-8.1.zip' -p checksums.sha256 -D tools/dl
 ```
 
 Then check the zip against `checksums.sha256` and unzip it so that `tools/ffmpeg/bin/ffmpeg.exe` exists.

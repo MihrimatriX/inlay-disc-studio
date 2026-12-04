@@ -130,22 +130,41 @@ public sealed class KeyStore(string? path = null)
     readonly string _path = path ?? Path.Combine(InlayFolders.Root, "keys.dat");
     static readonly byte[] Entropy = "Inlay.KeyStore.v1"u8.ToArray();
 
-    public string? Get(string name) => Load().GetValueOrDefault(name);
+    readonly Lock _lock = new();
+    Dictionary<string, string>? _cache;
+    (DateTime Time, long Length) _stamp;
+
+    public string? Get(string name) { lock (_lock) return Load().GetValueOrDefault(name); }
 
     public void Set(string name, string? value)
     {
-        var all = Load();
-        if (string.IsNullOrEmpty(value)) all.Remove(name); else all[name] = value;
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        var plain = JsonSerializer.SerializeToUtf8Bytes(all);
-        File.WriteAllBytes(_path, ProtectedData.Protect(plain, Entropy, DataProtectionScope.CurrentUser));
+        lock (_lock)
+        {
+            var all = new Dictionary<string, string>(Load());
+            if (string.IsNullOrEmpty(value)) all.Remove(name); else all[name] = value;
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            var plain = JsonSerializer.SerializeToUtf8Bytes(all);
+            File.WriteAllBytes(_path, ProtectedData.Protect(plain, Entropy, DataProtectionScope.CurrentUser));
+            (_cache, _stamp) = (all, Stamp());
+        }
     }
 
+    /// <summary>The decrypted keys, read again only when the file changed: the builder asks on every view update
+    /// (Ayarlar shows which keys are set), and a DPAPI round trip per key per update added up during analysis.</summary>
     Dictionary<string, string> Load()
     {
-        if (!File.Exists(_path)) return [];
-        var plain = ProtectedData.Unprotect(File.ReadAllBytes(_path), Entropy, DataProtectionScope.CurrentUser);
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(plain) ?? [];
+        var stamp = Stamp();
+        if (_cache is not null && stamp == _stamp) return _cache;
+        _cache = stamp.Length < 0 ? [] : JsonSerializer.Deserialize<Dictionary<string, string>>(
+            ProtectedData.Unprotect(File.ReadAllBytes(_path), Entropy, DataProtectionScope.CurrentUser)) ?? [];
+        _stamp = stamp;
+        return _cache;
+    }
+
+    (DateTime Time, long Length) Stamp()
+    {
+        var f = new FileInfo(_path);
+        return f.Exists ? (f.LastWriteTimeUtc, f.Length) : (default, -1);
     }
 }
 

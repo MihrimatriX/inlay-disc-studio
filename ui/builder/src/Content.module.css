@@ -1,4 +1,5 @@
 .main {
+  position: relative;
   flex: 1;
   min-height: 0;
   margin: 0 14px;
@@ -74,3 +75,13 @@
 
 .missing { display: flex; flex-direction: column; gap: 8px; padding: 14px 24px 0; }
 .missingLine { display: flex; align-items: center; gap: 14px; color: var(--warn); font-size: 14px; }
+
+/* Analysing: a thin determinate bar on the panel's top edge and two placeholder rows where the next items will land. */
+.busy { position: absolute; inset: 0 0 auto; height: 2px; z-index: 2; background: rgba(255, 255, 255, 0.04); }
+.busy span { display: block; height: 100%; background: var(--accent-grad); box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.6); transition: width 0.3s ease-out; }
+
+.skeleton { border-top: 1px solid var(--divider); }
+.skeleton:first-child { border-top: 0; }
+.skeleton i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+.skeleton .titleCell { gap: 8px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
