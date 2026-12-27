@@ -61,5 +61,5 @@ jobs:
       - name: Disc tests on the desktop
         if: ${{ !cancelled() }}
         env: { INLAY_CDP_PORT: 9333, INLAY_DESKTOP_TESTS: 1 }
-        run: dotnet run --project tests/Inlay.Launcher.Tests -- -failSkips -parallel none
+        run: dotnet run --project tests/Inlay.Launcher.Tests -- -failSkips -parallelMode none
         timeout-minutes: 8
