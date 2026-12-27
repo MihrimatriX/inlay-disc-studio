@@ -186,7 +186,22 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  		return NULL;
  	}
  
-@@ -2155,7 +2186,7 @@
+@@ -2132,6 +2163,14 @@
+ 	memset(buf, 0, sizeof(buf));
+ 	data = &buf[4];
+ 
++	if (format == 0xc0) {	/* write protection status: none */
++		buf[1] = 6;
++		memcpy(scsi_get_in_buffer(cmd), buf,
++		       min_t(uint32_t, scsi_get_in_length(cmd), 8));
++		scsi_set_in_resid_by_actual(cmd, 8);
++		return SAM_STAT_GOOD;
++	}
++
+ 	for (f = dvd_formats; f->func; f++) {
+ 		if (f->format == format) {
+ 			int tmp;
+@@ -2155,7 +2194,7 @@
  
  	/* we do not understand this format */
  	scsi_set_in_resid_by_actual(cmd, 0);
@@ -195,7 +210,18 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  	return SAM_STAT_CHECK_CONDITION;
  }
  
-@@ -2335,7 +2366,7 @@
+@@ -2250,8 +2289,8 @@
+ 	add_mode_page(lu, "0x1a:0:10:8:0:0:0:0:0:0:0:0:0");
+ 	/* Informational Exceptions Control page */
+ 	add_mode_page(lu, "0x1c:0:10:8:0:0:0:0:0:0:0:0:0");
+-	/* Timeout & Protect */
+-	add_mode_page(lu, "0x1d:0:10:0:0:7:0:0:2:0:2:0:20");
++	/* Timeout & Protect, without SWPP: the disc is not write protected */
++	add_mode_page(lu, "0x1d:0:10:0:0:6:0:0:2:0:2:0:20");
+ 	/* MM capabilities */
+ 	add_mode_page(lu, "0x2a:0x00:0x3e:0x3f:0x37:0xf3:0xf3:0x29:"
+ 			  "0x23:0x10:0x8a:0x01:0x00:0x08:0x00:0x10:"
+@@ -2335,7 +2374,7 @@
  		{spc_illegal_op,},
  		{spc_illegal_op,},
  		{spc_illegal_op,},
@@ -204,7 +230,7 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  		{spc_illegal_op,},
  		{spc_illegal_op,},
  		{spc_prevent_allow_media_removal,},
-@@ -2345,7 +2376,7 @@
+@@ -2345,7 +2384,7 @@
  		{spc_illegal_op,},
  		{spc_illegal_op,},
  		{spc_illegal_op,},
