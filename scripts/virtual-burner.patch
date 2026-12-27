@@ -13,6 +13,33 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  		RELEASE,
 --- a/usr/mmc.c
 +++ b/usr/mmc.c
+@@ -175,7 +175,7 @@
+ 	if (mmc->current_profile == PROFILE_NO_PROFILE) {
+ 		/* a blank disk has no tracks */
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return SAM_STAT_CHECK_CONDITION;
+ 	}
+ 
+@@ -198,7 +198,7 @@
+ 			   track 1.
+ 			*/
+ 			scsi_set_in_resid_by_actual(cmd, 0);
+-			sense_data_build(cmd, NOT_READY,
++			sense_data_build(cmd, ILLEGAL_REQUEST,
+ 					 ASC_INVALID_FIELD_IN_CDB);
+ 			return SAM_STAT_CHECK_CONDITION;
+ 		}
+@@ -270,7 +270,7 @@
+ 		eprintf("read_toc: format %x not implemented\n", toc_format);
+ 
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return SAM_STAT_CHECK_CONDITION;
+ 	}
+ 
 @@ -282,6 +282,37 @@
  	return SAM_STAT_GOOD;
  }
@@ -51,6 +78,123 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  static int mmc_close_track(int host_no, struct scsi_cmd *cmd)
  {
  	struct mmc_info *mmc = dtype_priv(cmd->dev);
+@@ -451,7 +482,7 @@
+ 	default:
+ 		/* we do not understand/support this command for this profile */
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return SAM_STAT_CHECK_CONDITION;
+ 	}
+ 
+@@ -1165,7 +1196,7 @@
+ 
+ 	/* we do not understand/support this profile */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return NULL;
+ }
+ 
+@@ -1179,7 +1210,7 @@
+ 	case PROFILE_DVD_PLUS_R:
+ 		if (!lba) {
+ 			scsi_set_in_resid_by_actual(cmd, 0);
+-			sense_data_build(cmd, NOT_READY,
++			sense_data_build(cmd, ILLEGAL_REQUEST,
+ 					 ASC_INVALID_FIELD_IN_CDB);
+ 			return NULL;
+ 		}
+@@ -1258,7 +1289,7 @@
+ 		/* we only have one track */
+ 		if (lba != 1) {
+ 			scsi_set_in_resid_by_actual(cmd, 0);
+-			sense_data_build(cmd, NOT_READY,
++			sense_data_build(cmd, ILLEGAL_REQUEST,
+ 					 ASC_INVALID_FIELD_IN_CDB);
+ 			return NULL;
+ 		}
+@@ -1333,7 +1364,7 @@
+ 
+ 	/* we do not understand/support this profile */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return NULL;
+ }
+ 
+@@ -1398,7 +1429,7 @@
+ 
+ 	/* we do not understand this track type */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return SAM_STAT_CHECK_CONDITION;
+ }
+ 
+@@ -1621,7 +1652,7 @@
+ 
+ 	/* we do not understand/support this command */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return NULL;
+ }
+ 
+@@ -1643,7 +1674,7 @@
+ 	/* all other values for tolerance are reserved */
+ 	if (tolerance != 0x02) {
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return NULL;
+ 	}
+ 
+@@ -1661,7 +1692,7 @@
+ 	case 3:
+ 		/* reserved */
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return NULL;
+ 	}
+ 
+@@ -1769,7 +1800,7 @@
+ 	}
+ 	/* we do not understand/support this command */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return SAM_STAT_CHECK_CONDITION;
+ }
+ 
+@@ -1802,7 +1833,7 @@
+ 	if (layer) {
+ 		/* we only support single layer disks */
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return NULL;
+ 	}
+ 
+@@ -2050,7 +2081,7 @@
+ 	if (layer) {
+ 		/* we only support single layer disks */
+ 		scsi_set_in_resid_by_actual(cmd, 0);
+-		sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 		return NULL;
+ 	}
+ 
+@@ -2155,7 +2186,7 @@
+ 
+ 	/* we do not understand this format */
+ 	scsi_set_in_resid_by_actual(cmd, 0);
+-	sense_data_build(cmd, NOT_READY, ASC_INVALID_FIELD_IN_CDB);
++	sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_FIELD_IN_CDB);
+ 	return SAM_STAT_CHECK_CONDITION;
+ }
+ 
 @@ -2335,7 +2366,7 @@
  		{spc_illegal_op,},
  		{spc_illegal_op,},
@@ -71,7 +215,7 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
  		{spc_illegal_op,},
 --- a/usr/scsi.c
 +++ b/usr/scsi.c
-@@ -557,11 +557,28 @@
+@@ -557,11 +557,29 @@
  		return SAM_STAT_RESERVATION_CONFLICT;
  
  	if (!is_bs_support_opcode(cmd->dev->bst, op)) {
@@ -91,7 +235,8 @@ READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, 
 +			cmd->scb[7], cmd->scb[8], cmd->scb[9],
 +			cmd->sense_buffer[2] & 0xf, cmd->sense_buffer[12],
 +			cmd->sense_buffer[13]);
-+	else if (!scsi_is_io_opcode(op) && op != TEST_UNIT_READY)
++	else if (!scsi_is_io_opcode(op) && op != TEST_UNIT_READY &&
++		 op != GET_CONFIGURATION)
 +		eprintf("ok target %d: %02x %02x %02x%02x%02x%02x "
 +			"%02x%02x%02x%02x\n",
 +			cmd->c_target->tid, op, cmd->scb[1], cmd->scb[2],
