@@ -33,6 +33,7 @@ public sealed class VirtualRecorderTests : IDisposable
         Assert.SkipUnless(Environment.GetEnvironmentVariable("INLAY_VIRTUAL_BURNER") == "1", "needs scripts/virtual-burner.ps1; set INLAY_VIRTUAL_BURNER=1");
         var log = TestContext.Current.TestOutputHelper!;
         foreach (var r in Recorders.List()) log.WriteLine(r.ToString());
+        Describe(Recorders.List().First(r => r.Name.Contains("VIRTUAL-CDROM", StringComparison.Ordinal)).Id, log.WriteLine);
         var drives = Blank();
         drives.Should().HaveCount(3);
         drives.Should().OnlyContain(d => d.Disc!.Type == MediaType.DvdPlusR);
@@ -68,6 +69,22 @@ public sealed class VirtualRecorderTests : IDisposable
         await cancelled.Should().ThrowAsync<OperationCanceledException>();
         stop.IsCancellationRequested.Should().BeTrue();
         Recorders.List().Should().Contain(r => r.Id == drives[2].Id, "the drive is free again");
+    }
+
+    /// <summary>What IMAPI2 says about the disc, with the errors Recorders.List leaves out.</summary>
+    static void Describe(string id, Action<string> log)
+    {
+        dynamic rec = Activator.CreateInstance(Type.GetTypeFromProgID("IMAPI2.MsftDiscRecorder2", throwOnError: true)!)!;
+        rec.InitializeDiscRecorder(id);
+        dynamic data = Activator.CreateInstance(Type.GetTypeFromProgID("IMAPI2.MsftDiscFormat2Data", throwOnError: true)!)!;
+        data.Recorder = rec;
+        foreach (var (name, read) in new (string, Func<object>)[]
+                 {
+                     ("status", () => data.CurrentMediaStatus), ("total", () => data.TotalSectorsOnMedia), ("free", () => data.FreeSectorsOnMedia),
+                     ("next", () => data.NextWritableAddress), ("speeds", () => string.Join(",", (object[])data.SupportedWriteSpeeds)),
+                 })
+            try { log($"{name}: {read()}"); }
+            catch (System.Runtime.InteropServices.COMException e) { log($"{name}: 0x{e.HResult:X8} {e.Message}"); }
     }
 
     /// <summary>Puts the ejected disc back and waits until Windows reads it.</summary>

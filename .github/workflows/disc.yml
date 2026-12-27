@@ -20,6 +20,10 @@ jobs:
       - run: dotnet run --project tests/Inlay.Burn.Tests -- -class Inlay.Burn.Tests.VirtualRecorderTests -failSkips -showLiveOutput
         env: { INLAY_VIRTUAL_BURNER: 1 }
         timeout-minutes: 8
+      - name: What Windows asked the drives
+        if: failure()
+        shell: pwsh
+        run: wsl -d Ubuntu-24.04 -u root -- tail -n 400 /run/inlay-discs/tgtd.log
 
   setup:
     runs-on: windows-latest

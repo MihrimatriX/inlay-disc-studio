@@ -1,0 +1,103 @@
+Changes to tgt 1.0.95 (GPL-2.0, https://github.com/fujita/tgt) for scripts/virtual-burner.sh, used in CI only: answer
+READ FORMAT CAPACITIES and RESERVE TRACK, report a changed medium after a load, and log what the host asks.
+--- a/usr/bs_rdwr.c
++++ b/usr/bs_rdwr.c
+@@ -491,6 +491,8 @@
+ 		READ_CAPACITY,
+ 		READ_DISK_INFO,
+ 		READ_DVD_STRUCTURE,
++		0x23, /* READ FORMAT CAPACITIES */
++		0x53, /* RESERVE TRACK */
+ 		READ_TOC,
+ 		READ_TRACK_INFO,
+ 		RELEASE,
+--- a/usr/mmc.c
++++ b/usr/mmc.c
+@@ -282,6 +282,37 @@
+ 	return SAM_STAT_GOOD;
+ }
+ 
++/* the host must look at the medium again after a load */
++static int mmc_start_stop(int host_no, struct scsi_cmd *cmd)
++{
++	int ret = spc_start_stop(host_no, cmd);
++
++	if (ret == SAM_STAT_GOOD && (cmd->scb[4] & 0x03) == 0x03)
++		ua_sense_add_it_nexus(cmd->cmd_itn_id, cmd->dev,
++				      ASC_NOT_READY_TO_TRANSITION);
++	return ret;
++}
++
++/* one descriptor: a blank DVD+R of 0x230540 blocks, or the closed disc */
++static int mmc_read_format_capacities(int host_no, struct scsi_cmd *cmd)
++{
++	struct mmc_info *mmc = dtype_priv(cmd->dev);
++	int blank = mmc->current_profile == PROFILE_DVD_PLUS_R;
++	uint32_t blocks = blank ? 0x230540 : cmd->dev->size >> MMC_BLK_SHIFT;
++	unsigned char buf[12] = {0, 0, 0, 8, blocks >> 24, blocks >> 16,
++				 blocks >> 8, blocks, blank ? 1 : 2, 0, 8, 0};
++
++	if (!cmd->dev->attrs.online) {
++		scsi_set_in_resid_by_actual(cmd, 0);
++		sense_data_build(cmd, NOT_READY, ASC_MEDIUM_NOT_PRESENT);
++		return SAM_STAT_CHECK_CONDITION;
++	}
++	memcpy(scsi_get_in_buffer(cmd), buf,
++	       min_t(uint32_t, scsi_get_in_length(cmd), sizeof(buf)));
++	scsi_set_in_resid_by_actual(cmd, sizeof(buf));
++	return SAM_STAT_GOOD;
++}
++
+ static int mmc_close_track(int host_no, struct scsi_cmd *cmd)
+ {
+ 	struct mmc_info *mmc = dtype_priv(cmd->dev);
+@@ -2335,7 +2366,7 @@
+ 		{spc_illegal_op,},
+ 		{spc_illegal_op,},
+ 		{spc_illegal_op,},
+-		{spc_start_stop,},
++		{mmc_start_stop,},
+ 		{spc_illegal_op,},
+ 		{spc_illegal_op,},
+ 		{spc_prevent_allow_media_removal,},
+@@ -2345,7 +2376,7 @@
+ 		{spc_illegal_op,},
+ 		{spc_illegal_op,},
+ 		{spc_illegal_op,},
+-		{spc_illegal_op,},
++		{mmc_read_format_capacities,},
+ 		{spc_illegal_op,},
+ 		{mmc_read_capacity,},
+ 		{spc_illegal_op,},
+--- a/usr/scsi.c
++++ b/usr/scsi.c
+@@ -557,11 +557,28 @@
+ 		return SAM_STAT_RESERVATION_CONFLICT;
+ 
+ 	if (!is_bs_support_opcode(cmd->dev->bst, op)) {
++		eprintf("UNKNOWN command %02x\n", op);
+ 		sense_data_build(cmd, ILLEGAL_REQUEST, ASC_INVALID_OP_CODE);
+ 		return SAM_STAT_CHECK_CONDITION;
+ 	}
+ 
+-	return cmd->dev->dev_type_template.ops[op].cmd_perform(host_no, cmd);
++	ret = cmd->dev->dev_type_template.ops[op].cmd_perform(host_no, cmd);
++	/* what the host asked and what was refused, without the bulk data */
++	if (ret != SAM_STAT_GOOD)
++		eprintf("REFUSED target %d: %02x %02x %02x%02x%02x%02x "
++			"%02x%02x%02x%02x, sense %02x/%02x%02x\n",
++			cmd->c_target->tid, op, cmd->scb[1], cmd->scb[2],
++			cmd->scb[3], cmd->scb[4], cmd->scb[5], cmd->scb[6],
++			cmd->scb[7], cmd->scb[8], cmd->scb[9],
++			cmd->sense_buffer[2] & 0xf, cmd->sense_buffer[12],
++			cmd->sense_buffer[13]);
++	else if (!scsi_is_io_opcode(op) && op != TEST_UNIT_READY)
++		eprintf("ok target %d: %02x %02x %02x%02x%02x%02x "
++			"%02x%02x%02x%02x\n",
++			cmd->c_target->tid, op, cmd->scb[1], cmd->scb[2],
++			cmd->scb[3], cmd->scb[4], cmd->scb[5], cmd->scb[6],
++			cmd->scb[7], cmd->scb[8], cmd->scb[9]);
++	return ret;
+ }
+ 
+ int scsi_is_io_opcode(unsigned char op)
