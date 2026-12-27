@@ -2,7 +2,7 @@
 // Opens Inlay.exe on a scratch data folder, adds a source folder and captures the four screens of design/screens
 // (01 Başlangıç, 02 Disk içeriği, 03 Disk menüsü, code mode) from the WebView2 page itself — never the desktop.
 // Prints a JSON report (axe-core violations per screen, keyboard reach). Usage:
-//   node scripts/builder-shot.mjs <Inlay.exe> <sourceFolder> <outDir>
+//   node scripts/builder-shot.mjs <Inlay.exe> <sourceFolder> <outDir>   (Inlay.exe: a Debug build)
 import { chromium } from "playwright-core";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";

@@ -207,7 +207,13 @@ sealed class MainWindow : Window
             Close();
             return;
         }
-        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Analysis.Online.InlayFolders.Root, "WebView2"));
+        var options = new CoreWebView2EnvironmentOptions();
+#if DEBUG
+        // scripts/builder-shot.mjs needs its debugging port. On the CI runner WebView2 starts without the arguments in this
+        // variable, so a debug build hands them over itself. Release builds never do: the port gives full control of the page.
+        options.AdditionalBrowserArguments = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+#endif
+        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Analysis.Online.InlayFolders.Root, "WebView2"), options);
         await _web.EnsureCoreWebView2Async(env);
         var core = _web.CoreWebView2;
         core.Settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable("INLAY_DEVTOOLS") == "1";
