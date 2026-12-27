@@ -17,7 +17,7 @@ make -s -j4 programs
 PATH=$PWD/usr:$PATH
 setsid tgtd -f --iscsi portal=0.0.0.0:3260 > "$discs/tgtd.log" 2>&1 &
 sleep 1
-for n in 1 2 3; do
+for n in 1 2 3 4 5 6; do
   image=$discs/$n.img
   rm -f "$image"
   tgtimg --op new --device-type cd --type dvd+r --file "$image"

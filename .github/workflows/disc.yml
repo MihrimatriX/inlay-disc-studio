@@ -17,7 +17,7 @@ jobs:
         shell: pwsh
         run: ./scripts/virtual-burner.ps1
         timeout-minutes: 8
-      - run: dotnet run --project tests/Inlay.Burn.Tests -- -class Inlay.Burn.Tests.VirtualRecorderTests -failSkips -showLiveOutput
+      - run: dotnet run --project tests/Inlay.Burn.Tests -- -class Inlay.Burn.Tests.ProbeTests -failSkips -showLiveOutput
         env: { INLAY_VIRTUAL_BURNER: 1 }
         timeout-minutes: 8
       - name: What Windows asked the drives

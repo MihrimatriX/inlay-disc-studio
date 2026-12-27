@@ -24,5 +24,5 @@ $address = (wsl -d $Distro -u root -- hostname -I).Trim().Split(" ")[0]
 Start-Service MSiSCSI
 New-IscsiTargetPortal -TargetPortalAddress $address | Out-Null
 Get-IscsiTarget | Where-Object NodeAddress -like "iqn.2026-12.test.inlay:*" | Connect-IscsiTarget | Format-Table TargetNodeAddress, IsConnected
-for ($i = 0; $i -lt 30 -and @(Get-CimInstance Win32_CDROMDrive | Where-Object Name -like "*VIRTUAL*").Count -lt 3; $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 30 -and @(Get-CimInstance Win32_CDROMDrive | Where-Object Name -like "*VIRTUAL*").Count -lt 6; $i++) { Start-Sleep 1 }
 Get-CimInstance Win32_CDROMDrive | Format-Table Drive, Name, MediaLoaded, Status
