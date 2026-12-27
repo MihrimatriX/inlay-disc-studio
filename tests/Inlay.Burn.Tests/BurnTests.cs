@@ -35,6 +35,11 @@ public sealed class BurnTests : IDisposable
     [InlineData(unchecked((int)0x80004005), BurnError.WriteFailed)]
     public void Imapi_errors_map_to_the_states_the_user_sees(int hr, BurnError error) => BurnException.Map(hr).Should().Be(error);
 
+    [Theory]
+    [InlineData(0x2006, true)] // blank, appendable, write-protected: what a virtual writer reported
+    [InlineData(0x0006, false)]
+    public void A_write_protected_disc_is_recognised(int status, bool expected) => Recorders.Protected(status).Should().Be(expected);
+
     [Fact]
     public void Speed_in_x_units() => (8115 / Burner.OneX(MediaType.DvdDashR)).Should().BeApproximately(12, 0.1);
 

@@ -51,13 +51,15 @@ public static class Recorders
         var type = (MediaType)(int)data.CurrentPhysicalMediaType;
         var blank = (bool)data.MediaHeuristicallyBlank;
         long free = 0, total = 0;
+        var status = 0;
         try
         {
+            status = (int)data.CurrentMediaStatus;
             free = (long)(int)data.FreeSectorsOnMedia * 2048;
             total = (long)(int)data.TotalSectorsOnMedia * 2048;
         }
         catch (System.Runtime.InteropServices.COMException) { } // finalized or unreadable media report no sector counts
-        var writable = blank || ((int)data.CurrentMediaStatus & 0x4 /* APPENDABLE */) != 0;
+        var writable = (blank || (status & 0x4 /* APPENDABLE */) != 0) && !Protected(status);
         return new DiscInDrive(type, blank, writable && free > 0, free, total);
     }
 
@@ -67,6 +69,9 @@ public static class Recorders
         try { return ((object[])rec.CurrentProfiles).Length > 0; }
         catch (System.Runtime.InteropServices.COMException) { return false; }
     }
+
+    /// <summary>IMAPI2 calls a write-protected disc blank and refuses it only at Write, as "not supported media".</summary>
+    public static bool Protected(int status) => (status & 0x2000 /* WRITE_PROTECTED */) != 0;
 
     internal static dynamic Com(string progId) =>
         Activator.CreateInstance(Type.GetTypeFromProgID(progId, throwOnError: true)!)!;

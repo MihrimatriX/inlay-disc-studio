@@ -4,6 +4,11 @@ Automated coverage (no recorder needed): `tests/Inlay.Burn.Tests/BurnTests.cs` (
 SHA-256 verification against a mounted ISO incl. changed/missing files, sector check, raw-read disc copy that mounts
 again) and `tests/Inlay.Builder.Tests` (recorder choice, drive capsule text, no-recorder error).
 
+`tests/Inlay.Burn.Tests/VirtualRecorderTests.cs` burns through IMAPI2 to three virtual DVD writers with blank DVD+R
+discs (`disc.yml`, `scripts/virtual-burner.ps1`): burn with progress and SHA-256 check, a used disc refused, disc copy
+to a second blank with a sector check, and cancelling while it writes. That is the program's side of rows 2, 5, 8, 10
+and 11; the virtual writers have no CD-R, DVD-R, dual layer or rewritable media, so erasing (row 9) is untested.
+
 The rows below need real hardware and are **not yet run**: the machine used during development has no optical
 drive. Tick each one with the drive model and date when it is done.
 

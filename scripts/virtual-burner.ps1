@@ -4,12 +4,20 @@ param([string] $Distro = "Ubuntu-24.04")
 $ErrorActionPreference = "Stop"
 $env:WSL_UTF8 = "1"
 if ((wsl --list --quiet) -notcontains $Distro) {
-    wsl --install --distribution $Distro --no-launch --web-download
+    # The list of distributions and the image come from the network, which sometimes answers 503.
+    for ($try = 1; $try -le 4; $try++) {
+        wsl --install --distribution $Distro --no-launch --web-download
+        if ($LASTEXITCODE -eq 0) { break }
+        Start-Sleep (15 * $try)
+    }
     if ($LASTEXITCODE -ne 0) { throw "WSL could not install $Distro" }
 }
 # WSL stops a distribution, and tgtd with it, once nothing holds it open.
 Start-Process wsl -ArgumentList "-d", $Distro, "-u", "root", "--", "sleep", "infinity" -WindowStyle Hidden
-(Get-Content -Raw (Join-Path $PSScriptRoot "virtual-burner.sh")).Replace("`r", "") | wsl -d $Distro -u root -- sh
+# PowerShell ends what it pipes with CR LF, which sh would take for a command.
+Get-Content -Raw (Join-Path $PSScriptRoot "virtual-burner.sh") | wsl -d $Distro -u root -- sh -c "tr -d '\r' > /tmp/burner.sh"
+$patch = (wsl -d $Distro -u root -- wslpath -a (Join-Path $PSScriptRoot "virtual-burner.patch").Replace("\", "/")).Trim()
+wsl -d $Distro -u root -- sh /tmp/burner.sh $patch
 if ($LASTEXITCODE -ne 0) { throw "tgt did not start" }
 $address = (wsl -d $Distro -u root -- hostname -I).Trim().Split(" ")[0]
 

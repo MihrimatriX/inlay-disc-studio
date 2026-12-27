@@ -120,6 +120,7 @@ public static class Burner
             data.Recorder = rec;
             data.ClientName = "Inlay";
             if (!(bool)data.MediaHeuristicallyBlank) throw new BurnException(BurnError.NotBlank);
+            if (Protected((int)data.CurrentMediaStatus)) throw new BurnException(BurnError.WriteProtected);
             if ((long)(int)data.FreeSectorsOnMedia * 2048 < size) throw new BurnException(BurnError.TooSmall); // §8.4: the real free space at burn time
             var type = (MediaType)(int)data.CurrentPhysicalMediaType;
             var speeds = ((object[])data.SupportedWriteSpeeds).Select(Convert.ToInt32).ToList();
@@ -233,6 +234,8 @@ public static class Burner
     static extern void SHCreateStreamOnFileEx(string file, int mode, int attributes, bool create, IStream? template, out IStream stream);
 
     // ---------------- IMAPI2 event sinks ----------------
+    // The sinks must be public: IMAPI2 asks them for IDispatch, which .NET gives only for public classes whatever ComVisible
+    // says. Without it they are never called, so a burn shows no progress and cannot be cancelled.
 
     [ComImport, Guid("2735413C-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     public interface DDiscFormat2DataEvents
@@ -247,13 +250,20 @@ public static class Burner
     }
 
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
-    sealed class DataEvents(long size, double oneX, IProgress<BurnProgress>? progress, CancellationToken ct) : DDiscFormat2DataEvents
+    public sealed class DataEvents(long size, double oneX, IProgress<BurnProgress>? progress, CancellationToken ct) : DDiscFormat2DataEvents
     {
         long _lastLba = -1;
         DateTime _lastAt = DateTime.UtcNow;
         double? _speed;
 
+        /// <summary>IMAPI2 ignores what a callback throws, so a failure here would only show as a burn without progress.</summary>
         public void Update(object sender, object args)
+        {
+            try { Read(sender, args); }
+            catch (Exception e) { System.Diagnostics.Trace.WriteLine($"burn progress: {e}"); throw; }
+        }
+
+        void Read(object sender, object args)
         {
             dynamic e = args;
             if (ct.IsCancellationRequested) { try { ((dynamic)sender).CancelWrite(); } catch (COMException) { } return; }
@@ -270,7 +280,7 @@ public static class Burner
     }
 
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
-    sealed class EraseEvents(IProgress<BurnProgress>? progress) : DDiscFormat2EraseEvents
+    public sealed class EraseEvents(IProgress<BurnProgress>? progress) : DDiscFormat2EraseEvents
     {
         public void Update(object sender, int elapsed, int total) =>
             progress?.Report(new(BurnStage.Formatting, total > 0 ? Math.Min(1, (double)elapsed / total) : 0, RemainingSec: Math.Max(0, total - elapsed)));

@@ -20,6 +20,10 @@ jobs:
       - run: dotnet run --project tests/Inlay.Burn.Tests -- -class Inlay.Burn.Tests.VirtualRecorderTests -failSkips -showLiveOutput
         env: { INLAY_VIRTUAL_BURNER: 1 }
         timeout-minutes: 8
+      - name: What Windows asked the drives
+        if: failure()
+        shell: pwsh
+        run: wsl -d Ubuntu-24.04 -u root -- tail -n 400 /run/inlay-discs/tgtd.log
 
   setup:
     runs-on: windows-latest
@@ -57,8 +61,9 @@ jobs:
         env: { INLAY_CDP_PORT: 9333 }
         run: node scripts/make-sample.mjs artifacts/sample/src && ./scripts/try-setup.ps1
         timeout-minutes: 8
+      # One at a time: every launcher opens the same debugging port here, and a test must not meet another one's disc.
       - name: Disc tests on the desktop
         if: ${{ !cancelled() }}
         env: { INLAY_CDP_PORT: 9333, INLAY_DESKTOP_TESTS: 1 }
-        run: dotnet run --project tests/Inlay.Launcher.Tests -- -failSkips
+        run: dotnet run --project tests/Inlay.Launcher.Tests -- -failSkips -parallelMode none
         timeout-minutes: 8

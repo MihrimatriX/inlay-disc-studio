@@ -7,7 +7,7 @@ import { spawn, execFileSync } from "node:child_process";
 import path from "node:path";
 
 const [exe, root, itemId, shot, title] = process.argv.slice(2);
-const port = 9800 + Math.floor(Math.random() * 150);
+const port = Number(process.env.INLAY_CDP_PORT) || 9800 + Math.floor(Math.random() * 150); // see cdp-probe.mjs
 const child = spawn(exe, ["--root", root], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, stdio: "ignore" });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pages = (b) => b.contexts().flatMap((c) => c.pages());
