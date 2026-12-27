@@ -71,7 +71,7 @@ public static class Recorders
     }
 
     /// <summary>IMAPI2 calls a write-protected disc blank and refuses it only at Write, as "not supported media".</summary>
-    internal static bool Protected(int status) => (status & 0x2000 /* WRITE_PROTECTED */) != 0;
+    public static bool Protected(int status) => (status & 0x2000 /* WRITE_PROTECTED */) != 0;
 
     internal static dynamic Com(string progId) =>
         Activator.CreateInstance(Type.GetTypeFromProgID(progId, throwOnError: true)!)!;

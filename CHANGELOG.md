@@ -8,6 +8,8 @@
 - Ayarlar › Dil: Türkçe or English. It changes the builder (standard template labels too) and the open project's disc
   menu; a project opened later keeps the language it was made in. The en-US strings existed, but nothing could select them.
 - Closing the window during a burn asks first, then waits for the drive to stop; it used to cancel at once.
+- Burning and erasing show their progress, and cancelling stops the drive: IMAPI2 could not call Inlay's event classes.
+- A write-protected disc is no longer offered for burning, and burning to one says so.
 - A damaged or missing `.discproj` says so and leaves the open project alone (double-clicking one crashed Inlay). Host
   calls that fail behind a button show their message instead of doing nothing.
 - A damaged poster or cover no longer leaves the screen at "İçerik inceleniyor"; the disc is made without that picture.
