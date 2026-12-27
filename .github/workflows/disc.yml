@@ -1,0 +1,64 @@
+name: disc
+# What a user does with the finished program, on virtual hardware: burn to virtual DVD writers, and install the release
+# setup, make an ISO with the installed program, open the disc's menu from a mounted drive and uninstall again.
+on:
+  pull_request:
+  push: { branches: [main] }
+  workflow_dispatch:
+jobs:
+  burn:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - name: Virtual DVD writers
+        shell: pwsh
+        run: ./scripts/virtual-burner.ps1
+        timeout-minutes: 8
+      - run: dotnet run --project tests/Inlay.Burn.Tests -- -class Inlay.Burn.Tests.VirtualRecorderTests -failSkips -showLiveOutput
+        env: { INLAY_VIRTUAL_BURNER: 1 }
+        timeout-minutes: 8
+
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: FFmpeg (LGPL build, same pin as ci.yml)
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}", FFMPEG_TAG: autobuild-2026-10-31-12-59, FFMPEG_NAME: ffmpeg-n8.1.3-27-g8dca1586f4-win64-lgpl-shared-8.1 }
+        run: |
+          gh release download "$FFMPEG_TAG" --repo BtbN/FFmpeg-Builds -p "$FFMPEG_NAME.zip" -p checksums.sha256 -D tools/dl
+          (cd tools/dl && grep "$FFMPEG_NAME.zip" checksums.sha256 | sha256sum -c -)
+          "$SYSTEMROOT/System32/tar.exe" -xf "tools/dl/$FFMPEG_NAME.zip" -C tools
+          mv "tools/$FFMPEG_NAME" tools/ffmpeg
+      - run: dotnet publish src/Inlay.Launcher -c Release -o artifacts/launcher
+      - run: dotnet restore Inlay.slnx
+      - name: Setup (unsigned)
+        shell: pwsh
+        run: ./scripts/package-installer.ps1
+      # WebView2 ignores its environment variable on the runner; the policy key is the other way to open the debugging port.
+      - name: Debugging port for the launcher
+        shell: pwsh
+        run: |
+          $key = "HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key "Baslat.exe" "--remote-debugging-port=9333"
+      - name: Install, make a disc, open it, uninstall
+        shell: pwsh
+        env: { INLAY_CDP_PORT: 9333 }
+        run: node scripts/make-sample.mjs artifacts/sample/src && ./scripts/try-setup.ps1
+        timeout-minutes: 8
+      - name: Disc tests on the desktop
+        if: ${{ !cancelled() }}
+        env: { INLAY_CDP_PORT: 9333, INLAY_DESKTOP_TESTS: 1 }
+        run: dotnet run --project tests/Inlay.Launcher.Tests -- -failSkips
+        timeout-minutes: 8

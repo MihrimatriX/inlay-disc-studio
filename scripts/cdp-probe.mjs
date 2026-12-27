@@ -5,7 +5,8 @@ import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 
 const [exe, root, expr] = process.argv.slice(2);
-const port = 9300 + Math.floor(Math.random() * 500);
+// INLAY_CDP_PORT: the port is set outside this script (CI sets it in the registry, see .github/workflows/disc.yml).
+const port = Number(process.env.INLAY_CDP_PORT) || 9300 + Math.floor(Math.random() * 500);
 const child = spawn(exe, root === "-" ? [] : ["--root", root], {
   env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` },
   stdio: "ignore",

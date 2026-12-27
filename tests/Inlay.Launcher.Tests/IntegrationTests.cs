@@ -39,7 +39,7 @@ public sealed class IntegrationTests : IDisposable
         Assert.SkipUnless(File.Exists(Launcher), "publish the AOT launcher to artifacts/launcher first");
         Assert.SkipUnless(File.Exists(Ffmpeg), "tools/ffmpeg is missing");
         Assert.SkipUnless(Directory.Exists(Path.Combine(Repo, "node_modules", "playwright-core")), "run npm ci");
-        Assert.SkipUnless(Environment.UserInteractive && Environment.GetEnvironmentVariable("CI") is null, "opens real windows; run on a desktop session");
+        Assert.SkipUnless(Environment.UserInteractive && (Environment.GetEnvironmentVariable("CI") is null || Environment.GetEnvironmentVariable("INLAY_DESKTOP_TESTS") == "1"), "opens real windows; run on a desktop session or set INLAY_DESKTOP_TESTS=1");
 
         var clip = Path.Combine(_dir, "clip.mp4");
         Run(Ffmpeg, $"-v error -y -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=440 -t 3 -c:v libopenh264 -c:a aac -movflags +faststart \"{clip}\"");

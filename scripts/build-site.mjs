@@ -19,8 +19,9 @@ function originRepo() {
 const repo = (flag >= 0 ? args[flag + 1] : undefined) ?? process.env.GITHUB_REPOSITORY ?? originRepo();
 if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error("repository unknown: pass --repo owner/name");
 
-const csproj = fs.readFileSync(path.join(repoRoot, "src", "Inlay.Setup", "Inlay.Setup.csproj"), "utf8");
-const version = /<Version>([^<]+)<\/Version>/.exec(csproj)?.[1] ?? "0.0.0";
+const props = fs.readFileSync(path.join(repoRoot, "Directory.Build.props"), "utf8");
+const version = /<Version>([^<]+)<\/Version>/.exec(props)?.[1];
+if (!version) throw new Error("no <Version> in Directory.Build.props");
 // A fixed asset name, so "latest" always points at the newest setup (.github/workflows/release.yml uploads it).
 const download = `https://github.com/${repo}/releases/latest/download/InlaySetup.exe`;
 

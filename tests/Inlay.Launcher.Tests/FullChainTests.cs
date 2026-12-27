@@ -49,7 +49,7 @@ public sealed class FullChainTests : IDisposable
         Assert.SkipUnless(LauncherBinary.Find() is not null, "publish the AOT launcher to artifacts/launcher first");
         Assert.SkipUnless(MediaTools.Available, "tools/ffmpeg is missing");
         Assert.SkipUnless(Directory.Exists(Path.Combine(Repo, "node_modules", "playwright-core")), "run npm ci");
-        Assert.SkipUnless(Environment.UserInteractive && Environment.GetEnvironmentVariable("CI") is null, "opens real windows; run on a desktop session");
+        Assert.SkipUnless(Environment.UserInteractive && (Environment.GetEnvironmentVariable("CI") is null || Environment.GetEnvironmentVariable("INLAY_DESKTOP_TESTS") == "1"), "opens real windows; run on a desktop session or set INLAY_DESKTOP_TESTS=1");
 
         Ffmpeg($"-f lavfi -i testsrc2=size=320x180:rate=10:duration=4 -f lavfi -i sine=duration=4 -c:v libopenh264 -c:a ac3 \"{P("Kuzey Rüzgârı (2023)/Kuzey Rüzgârı.mkv")}\"");
         File.Copy(Path.Combine(Repo, "design", "img", "film-hero.jpg"), P("Kuzey Rüzgârı (2023)/fanart.jpg"));
