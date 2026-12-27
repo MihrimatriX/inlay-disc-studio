@@ -120,6 +120,7 @@ public static class Burner
             data.Recorder = rec;
             data.ClientName = "Inlay";
             if (!(bool)data.MediaHeuristicallyBlank) throw new BurnException(BurnError.NotBlank);
+            if (Protected((int)data.CurrentMediaStatus)) throw new BurnException(BurnError.WriteProtected);
             if ((long)(int)data.FreeSectorsOnMedia * 2048 < size) throw new BurnException(BurnError.TooSmall); // §8.4: the real free space at burn time
             var type = (MediaType)(int)data.CurrentPhysicalMediaType;
             var speeds = ((object[])data.SupportedWriteSpeeds).Select(Convert.ToInt32).ToList();
