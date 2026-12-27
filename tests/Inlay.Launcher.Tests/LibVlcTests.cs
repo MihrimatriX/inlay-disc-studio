@@ -41,7 +41,7 @@ public sealed class LibVlcTests : IDisposable
     public async Task Hevc_dts_film_plays_through_libvlc_with_the_shared_controls()
     {
         Assert.SkipUnless(LauncherBinary.Find() is not null && MediaTools.Available && LibVlcPlugins.Find() is not null, "needs the AOT launcher, FFmpeg and LibVLC");
-        Assert.SkipUnless(Environment.UserInteractive && Environment.GetEnvironmentVariable("CI") is null, "opens real windows; run on a desktop session");
+        Assert.SkipUnless(Environment.UserInteractive && (Environment.GetEnvironmentVariable("CI") is null || Environment.GetEnvironmentVariable("INLAY_DESKTOP_TESTS") == "1"), "opens real windows; run on a desktop session or set INLAY_DESKTOP_TESTS=1");
 
         var film = Path.Combine(_dir, "Drop", "Gece Treni (2024)", "Gece Treni.mkv");
         Directory.CreateDirectory(Path.GetDirectoryName(film)!);

@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "scripts/build-site.mjs", "src/Inlay.Setup/Inlay.Setup.csproj", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/build-site.mjs", "Directory.Build.props", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
