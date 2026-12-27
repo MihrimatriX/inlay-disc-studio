@@ -32,6 +32,8 @@ public sealed class VirtualRecorderTests : IDisposable
     {
         Assert.SkipUnless(Environment.GetEnvironmentVariable("INLAY_VIRTUAL_BURNER") == "1", "needs scripts/virtual-burner.ps1; set INLAY_VIRTUAL_BURNER=1");
         var log = TestContext.Current.TestOutputHelper!;
+        using var trace = new TraceTo(log.WriteLine);
+        System.Diagnostics.Trace.Listeners.Add(trace);
         foreach (var r in Recorders.List()) log.WriteLine(r.ToString());
         Describe(Recorders.List().First(r => r.Name.Contains("VIRTUAL-CDROM", StringComparison.Ordinal)).Id, log.WriteLine);
         var drives = Blank();
@@ -69,6 +71,14 @@ public sealed class VirtualRecorderTests : IDisposable
         await cancelled.Should().ThrowAsync<OperationCanceledException>();
         stop.IsCancellationRequested.Should().BeTrue();
         Recorders.List().Should().Contain(r => r.Id == drives[2].Id, "the drive is free again");
+    }
+
+    /// <summary>The first trace lines of the burner, which reports there what IMAPI2 would swallow.</summary>
+    sealed class TraceTo(Action<string> log) : System.Diagnostics.TraceListener
+    {
+        int _lines;
+        public override void Write(string? message) => WriteLine(message);
+        public override void WriteLine(string? message) { if (_lines++ < 5) log(message ?? ""); }
     }
 
     /// <summary>What IMAPI2 says about the disc, with the errors Recorders.List leaves out.</summary>

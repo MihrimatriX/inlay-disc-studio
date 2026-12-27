@@ -254,7 +254,14 @@ public static class Burner
         DateTime _lastAt = DateTime.UtcNow;
         double? _speed;
 
+        /// <summary>IMAPI2 ignores what a callback throws, so a failure here would only show as a burn without progress.</summary>
         public void Update(object sender, object args)
+        {
+            try { Read(sender, args); }
+            catch (Exception e) { System.Diagnostics.Trace.WriteLine($"burn progress: {e}"); throw; }
+        }
+
+        void Read(object sender, object args)
         {
             dynamic e = args;
             if (ct.IsCancellationRequested) { try { ((dynamic)sender).CancelWrite(); } catch (COMException) { } return; }
