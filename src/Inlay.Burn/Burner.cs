@@ -234,22 +234,23 @@ public static class Burner
     static extern void SHCreateStreamOnFileEx(string file, int mode, int attributes, bool create, IStream? template, out IStream stream);
 
     // ---------------- IMAPI2 event sinks ----------------
-    // Dual, as in imapi2.h: declared as dispatch-only they are never called, so a burn shows no progress and cannot be cancelled.
+    // The sinks must be public: IMAPI2 asks them for IDispatch, which .NET gives only for public classes whatever ComVisible
+    // says. Without it they are never called, so a burn shows no progress and cannot be cancelled.
 
-    [ComImport, Guid("2735413C-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    [ComImport, Guid("2735413C-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     public interface DDiscFormat2DataEvents
     {
         [DispId(0x200)] void Update([MarshalAs(UnmanagedType.IDispatch)] object sender, [MarshalAs(UnmanagedType.IDispatch)] object progress);
     }
 
-    [ComImport, Guid("2735413A-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    [ComImport, Guid("2735413A-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     public interface DDiscFormat2EraseEvents
     {
         [DispId(0x200)] void Update([MarshalAs(UnmanagedType.IDispatch)] object sender, int elapsedSeconds, int estimatedTotalSeconds);
     }
 
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
-    sealed class DataEvents(long size, double oneX, IProgress<BurnProgress>? progress, CancellationToken ct) : DDiscFormat2DataEvents
+    public sealed class DataEvents(long size, double oneX, IProgress<BurnProgress>? progress, CancellationToken ct) : DDiscFormat2DataEvents
     {
         long _lastLba = -1;
         DateTime _lastAt = DateTime.UtcNow;
@@ -279,7 +280,7 @@ public static class Burner
     }
 
     [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
-    sealed class EraseEvents(IProgress<BurnProgress>? progress) : DDiscFormat2EraseEvents
+    public sealed class EraseEvents(IProgress<BurnProgress>? progress) : DDiscFormat2EraseEvents
     {
         public void Update(object sender, int elapsed, int total) =>
             progress?.Report(new(BurnStage.Formatting, total > 0 ? Math.Min(1, (double)elapsed / total) : 0, RemainingSec: Math.Max(0, total - elapsed)));
