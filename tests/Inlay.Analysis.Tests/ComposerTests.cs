@@ -137,5 +137,22 @@ public sealed class ComposerTests : IDisposable
         m.Disc.Label.Should().Be("GECE");
     }
 
+    [Fact]
+    public void A_damaged_poster_does_not_stop_the_disc()
+    {
+        Directory.CreateDirectory(Drop);
+        SourceFile File_(string name, string content)
+        {
+            var path = Path.Combine(Drop, name);
+            File.WriteAllText(path, content);
+            return new SourceFile(path, name, content.Length);
+        }
+        var film = new ContentGroup { Kind = ContentKind.Movie, Title = "Gece", Main = { File_("Gece.mp4", "x") }, Cover = File_("poster.jpg", "not a picture") };
+        var draft = Composer.Compose(new AnalysisResult([], new Dictionary<string, FileFacts>(), [film]));
+        draft.Manifest.Theme.Palette.Accent.Should().Be(Composer.DefaultPalette.Accent);
+        draft.Manifest.Items.Should().ContainSingle().Which.Cover.Should().BeNull();
+        draft.Files.Values.Should().NotContain(f => f is ImageJob, "preparing the disc would fail on it");
+    }
+
     sealed class Sync(Action<double> f) : IProgress<double> { public void Report(double v) => f(v); }
 }

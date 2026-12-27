@@ -56,16 +56,14 @@ public static partial class ThemeRenderer
 
     static string Run(IFluidTemplate template, DiscManifest manifest, ThemeFiles theme, IReadOnlyDictionary<string, object?> settings, bool hosted, List<LintIssue> issues)
     {
-        var options = new TemplateOptions
-        {
-            FileProvider = theme.Provider,
-            MaxSteps = 2_000_000,
-            MaxRecursion = 32,
-            CultureInfo = CultureInfo.GetCultureInfo(Text.Resolve(manifest.Disc.Locale)),
-        };
-        options.MemberAccessStrategy = new DefaultMemberAccessStrategy(); // nothing registered: templates see data only
-        Filters.Register(options, manifest, hosted);
-        var context = new TemplateContext(Model.Of(manifest, theme.Theme, settings, hosted), options);
+        var builder = new TemplateOptionsBuilder()
+            .WithFileProvider(new FileProviderTemplateFileProvider(theme.Provider))
+            .WithMaxSteps(2_000_000)
+            .WithMaxRecursion(32)
+            .WithCultureInfo(CultureInfo.GetCultureInfo(Text.Resolve(manifest.Disc.Locale)))
+            .WithMemberAccessStrategy<DefaultMemberAccessStrategy>(); // nothing registered: templates see data only
+        Filters.Register(builder, manifest, hosted);
+        var context = new TemplateContext(Model.Of(manifest, theme.Theme, settings, hosted), builder.Build());
         try
         {
             return template.Render(context, HtmlEncoder.Default);
@@ -193,24 +191,24 @@ static class Model
 /// <summary>§7.1.2 filters: duration, clock, filesize, relurl, t, json.</summary>
 public static class Filters
 {
-    public static void Register(TemplateOptions o, DiscManifest m, bool hosted)
+    public static void Register(TemplateOptionsBuilder o, DiscManifest m, bool hosted)
     {
         var locale = Text.Resolve(m.Disc.Locale);
         var culture = CultureInfo.GetCultureInfo(locale);
-        o.Filters.AddFilter("duration", (input, _, _) => new StringValue(Duration(input.ToNumberValue(), locale)));
-        o.Filters.AddFilter("clock", (input, _, _) => new StringValue(Clock(input.ToNumberValue())));
-        o.Filters.AddFilter("filesize", (input, _, _) => new StringValue(FileSize(input.ToNumberValue(), culture)));
-        o.Filters.AddFilter("relurl", (input, _, _) => new StringValue(RelUrl(input.ToStringValue(), hosted)));
-        o.Filters.AddFilter("t", (input, args, _) =>
+        o.AddFilter("duration", (input, _, c) => StringValue.Create(Duration(input.ToNumberValue(c), locale)));
+        o.AddFilter("clock", (input, _, c) => StringValue.Create(Clock(input.ToNumberValue(c))));
+        o.AddFilter("filesize", (input, _, c) => StringValue.Create(FileSize(input.ToNumberValue(c), culture)));
+        o.AddFilter("relurl", (input, _, c) => StringValue.Create(RelUrl(input.ToStringValue(c), hosted)));
+        o.AddFilter("t", (input, args, c) =>
         {
-            var key = input.ToStringValue();
+            var key = input.ToStringValue(c);
             string s;
             try { s = Text.Get(key, locale); }
             catch (KeyNotFoundException) { s = key; }
-            for (var i = 0; i < args.Count; i++) s = s.Replace("{" + i + "}", args.At(i).ToStringValue(), StringComparison.Ordinal);
-            return new StringValue(s);
+            for (var i = 0; i < args.Count; i++) s = s.Replace("{" + i + "}", args.At(i).ToStringValue(c), StringComparison.Ordinal);
+            return StringValue.Create(s);
         });
-        o.Filters.AddFilter("json", (input, _, _) => new StringValue(Json(Plain(input)), encode: false));
+        o.AddFilter("json", (input, _, c) => StringValue.Create(Json(Plain(input, c)), encode: false));
     }
 
     /// <summary>7322 → "2 sa 2 dk"; 1440 → "24 dk"; 45 → "1 dk".</summary>
@@ -247,18 +245,18 @@ public static class Filters
     }
 
     /// <summary>Fluid wraps dictionaries and arrays; unwrap them so json sees the data, not the wrapper.</summary>
-    static object? Plain(object? v) => v switch
+    static object? Plain(object? v, TemplateContext c) => v switch
     {
         null or NilValue => null,
-        BooleanValue b => b.ToBooleanValue(),
-        NumberValue n => n.ToNumberValue(),
-        StringValue s => s.ToStringValue(),
-        ArrayValue a => a.Values.Select(Plain).ToList(),
-        FluidValue f => Plain(f.ToObjectValue()),
-        Fluid.Values.IFluidIndexable d => d.Keys.ToDictionary(k => k, k => d.TryGetValue(k, out var x) ? Plain(x) : null),
-        IDictionary<string, object?> d => d.ToDictionary(kv => kv.Key, kv => Plain(kv.Value)),
+        BooleanValue b => b.ToBooleanValue(c),
+        NumberValue n => n.ToNumberValue(c),
+        StringValue s => s.ToStringValue(c),
+        ArrayValue a => a.Values.Select(x => Plain(x, c)).ToList(),
+        FluidValue f => Plain(f.ToObjectValue(c), c),
+        Fluid.Values.IFluidIndexable d => d.Keys.ToDictionary(k => k, k => d.TryGetValue(k, out var x) ? Plain(x, c) : null),
+        IDictionary<string, object?> d => d.ToDictionary(kv => kv.Key, kv => Plain(kv.Value, c)),
         string s => s,
-        System.Collections.IEnumerable e => e.Cast<object?>().Select(Plain).ToList(),
+        System.Collections.IEnumerable e => e.Cast<object?>().Select(x => Plain(x, c)).ToList(),
         _ => v,
     };
 

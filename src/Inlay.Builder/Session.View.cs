@@ -16,7 +16,8 @@ public sealed record View(ProjectView Project, string Phase, double? Progress, s
     IReadOnlyList<DriveView> Drives, PrefsView Prefs);
 
 public sealed record ProjectView(string Name, string? Path, bool Named, IReadOnlyList<string> Missing, bool CanUndo, bool CanRedo, IReadOnlyList<RecentView> Recent);
-public sealed record RecentView(string Path, string Name);
+/// <summary><see cref="Auto"/>: autosaved, never given a name and place by the user.</summary>
+public sealed record RecentView(string Path, string Name, bool Auto);
 public sealed record RowView(string Id, string? Parent, string Title, string? Info, string? Thumb, string? Badge, string Kind, string KindLabel,
     bool Accent, long Bytes, string? Note, MatchCard? Match);
 public sealed record CapacityView(long Used, string Media, long Usable, bool Fits, long Over, string? Needs, IReadOnlyList<SuggestionView> Suggestions);
@@ -50,10 +51,30 @@ public sealed partial class Session
 
     public View View() => new(
         new ProjectView(Project.Name, Path, Path is not null, Project.Missing.ToList(), _undo.Count > 0, _redo.Count > 0,
-            _prefs.Recent.Where(File.Exists).Select(r => new RecentView(r, System.IO.Path.GetFileNameWithoutExtension(r))).ToList()),
+            _prefs.Recent.Where(File.Exists).Select(Recent).ToList()),
         _phase, _progress, _error, DiscKind(), Rows(), CapacityOf(), Menu(), Editor(), Drives.Select(Drive).ToList(),
         new PrefsView(_prefs.Accent, _prefs.Locale, _prefs.KeepOriginals, _prefs.MaxCompatibility, _prefs.Encoder, _prefs.UdfRevision, _prefs.Speed, _prefs.Verify,
             _prefs.Recorder, KeyNames.ToDictionary(k => k, k => !string.IsNullOrEmpty(_keys.Get(k))), LauncherSigned.Value));
+
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _recentNames = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Autosaved projects are files named by id, so their name comes from inside (read once, not on every view).</summary>
+    RecentView Recent(string file)
+    {
+        if (!file.StartsWith(System.IO.Path.Combine(InlayFolders.Root, "projects"), StringComparison.OrdinalIgnoreCase))
+            return new RecentView(file, System.IO.Path.GetFileNameWithoutExtension(file), false);
+        if (!_recentNames.TryGetValue(file, out var name))
+        {
+            try { name = DiscProject.Load(file).Name; }
+            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { name = ""; }
+            _recentNames[file] = name = name.Length > 0 ? name : T("builder.project.untitled");
+        }
+        return new RecentView(file, name, true);
+    }
+
+    /// <summary>The standard templates' names and setting labels (theme.json is Turkish) in the app language; other themes' as written.</summary>
+    string ThemeText(string s) => Text.Table(_prefs.Locale).GetValueOrDefault("builder.themeText." + s, s);
+    string? ThemeTextOrNull(string? s) => s is null ? null : ThemeText(s);
 
     static readonly Lazy<bool> LauncherSigned = new(() => LauncherBinary.Find() is { } exe && LocalMeta.Signature(exe).Signed);
 
@@ -73,7 +94,7 @@ public sealed partial class Session
     {
         if (_manifest is null || _draft is null) return [];
         var rows = new List<RowView>();
-        var culture = CultureInfo.GetCultureInfo(Project.Locale);
+        var culture = Culture;
         foreach (var item in _manifest.Items)
         {
             var g = _draft.Groups.GetValueOrDefault(item.Id);
@@ -122,11 +143,11 @@ public sealed partial class Session
 
     string Language(string tag)
     {
-        try { return CultureInfo.GetCultureInfo(tag).DisplayName; }
+        try { var c = CultureInfo.GetCultureInfo(tag); return _prefs.Locale == Text.DefaultLocale ? c.DisplayName : c.EnglishName; } // DisplayName follows the culture the app started in
         catch (CultureNotFoundException) { return tag; }
     }
 
-    string? Duration(double? sec) => sec is > 0 ? Filters.Duration((decimal)sec.Value, Project.Locale) : null;
+    string? Duration(double? sec) => sec is > 0 ? Filters.Duration((decimal)sec.Value, _prefs.Locale) : null;
     static string? Join(params string?[] parts) => parts.Where(p => !string.IsNullOrWhiteSpace(p)).ToList() is { Count: > 0 } l ? string.Join(" · ", l) : null;
 
     /// <summary>What an item puts on the disc: every disc path its record mentions, each counted once.</summary>
@@ -219,7 +240,7 @@ public sealed partial class Session
     /// <summary>Decimal units, as discs are sold ("4,7 GB", "86 MB").</summary>
     string Size(long bytes)
     {
-        var c = CultureInfo.GetCultureInfo(Project.Locale);
+        var c = Culture;
         return bytes >= 1_000_000_000 ? (bytes / 1e9).ToString("0.0#", c) + " GB" : Math.Max(1, (long)Math.Round(bytes / 1e6)).ToString(c) + " MB";
     }
 
@@ -270,9 +291,9 @@ public sealed partial class Session
             if (t.Settings?.GetValueOrDefault("variant") is { Type: SettingType.Select, Options: { Count: > 0 } options } setting)
             {
                 var chosen = variant ?? setting.Default?.GetString() ?? options[0].Value;
-                cards.AddRange(options.Select((o, i) => new TemplateView($"{t.Id}|{o.Value}", o.Label, thumb, selected && o.Value == chosen, i > 0)));
+                cards.AddRange(options.Select((o, i) => new TemplateView($"{t.Id}|{o.Value}", ThemeText(o.Label), thumb, selected && o.Value == chosen, i > 0)));
             }
-            else cards.Add(new TemplateView(t.Id, t.Name, thumb, selected, false));
+            else cards.Add(new TemplateView(t.Id, ThemeText(t.Name), thumb, selected, false));
         }
         if (Project.UserTheme is not null) cards.Add(new TemplateView(UserThemeId, _theme?.Theme.Name ?? "", thumb, true, false));
         return cards;
@@ -282,13 +303,13 @@ public sealed partial class Session
     {
         if (_theme is null || _ui is null || _manifest is null) return null;
         var resolved = _manifest.Theme.Settings ?? new Dictionary<string, JsonElement>();
-        var settings = (_theme.Theme.Settings ?? new Dictionary<string, ThemeSetting>()).Select(kv => new SettingView(kv.Key, kv.Value.Type, kv.Value.Label,
-            kv.Value.Help, kv.Value.Group, kv.Value.Options, kv.Value.Min, kv.Value.Max, kv.Value.Step, kv.Value.Unit,
+        var settings = (_theme.Theme.Settings ?? new Dictionary<string, ThemeSetting>()).Select(kv => new SettingView(kv.Key, kv.Value.Type, ThemeText(kv.Value.Label),
+            ThemeTextOrNull(kv.Value.Help), ThemeTextOrNull(kv.Value.Group), kv.Value.Options?.Select(o => o with { Label = ThemeText(o.Label) }).ToList(), kv.Value.Min, kv.Value.Max, kv.Value.Step, kv.Value.Unit,
             resolved.TryGetValue(kv.Key, out var chosen) ? chosen : kv.Value.Default)).ToList();
         var sections = _manifest.Sections.Select(s => new SectionView(s.Id, s.Kind, s.Title, s.Layout, s.Hidden == true, s.Items.Count)).ToList();
         var text = new[] { ".liquid", ".html", ".css", ".js", ".json", ".svg", ".txt" };
         var files = _theme.Files.Keys.Where(k => text.Any(x => k.EndsWith(x, StringComparison.OrdinalIgnoreCase))).Order(StringComparer.Ordinal).ToList();
-        return new EditorView(Project.UserTheme is not null, _theme.Theme.Name, files, settings, sections,
+        return new EditorView(Project.UserTheme is not null, ThemeText(_theme.Theme.Name), files, settings, sections,
             _ui.Issues.Select(i => new IssueView(i.Severity, i.Rule, i.Message)).ToList(), _ui.Blocking);
     }
 

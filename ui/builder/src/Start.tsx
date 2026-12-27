@@ -21,7 +21,7 @@ export function Start({ view, kind, setKind, openSettings, openProject, resume, 
 }) {
   const [tool, setTool] = useState<Tool | "recent" | null>(null);
   const recent = tool === "recent";
-  const drop = useDrop();
+  const drop = useDrop(true);
 
   return (
     <div className={css.layout}>
@@ -53,7 +53,7 @@ export function Start({ view, kind, setKind, openSettings, openProject, resume, 
                 <li key={r.path}>
                   <button className={css.recentItem} onClick={async () => { await call("project.open", { path: r.path }); resume(); }}>
                     <span className={css.recentDisc} aria-hidden="true" />
-                    <span><b>{r.name}</b><span className={css.recentPath}>{r.path}</span></span>
+                    <span><b>{r.name}</b><span className={css.recentPath}>{r.auto ? t("builder.recent.auto") : r.path}</span></span>
                   </button>
                 </li>
               ))}
@@ -73,8 +73,8 @@ export function Start({ view, kind, setKind, openSettings, openProject, resume, 
             <p className={css.lead}>{t(`builder.start.lead.${kind}`)}</p>
           </div>
           <div className={css.actions}>
-            <button className={ui.primary} onClick={pickFolder}>{t("builder.start.pickFolder")}</button>
-            <button className={ui.secondary} onClick={pickFiles}>{t("builder.start.addFiles")}</button>
+            <button className={ui.primary} onClick={() => pickFolder(true)}>{t("builder.start.pickFolder")}</button>
+            <button className={ui.secondary} onClick={() => pickFiles(true)}>{t("builder.start.addFiles")}</button>
           </div>
           <div className={css.drive}><DriveCapsule view={view} /></div>
         </main>

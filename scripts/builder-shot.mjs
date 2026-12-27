@@ -62,6 +62,17 @@ try {
   await wait(1500);
   await audit("05-kod");
 
+  // English, then back to Başlangıç: a new project leaves the unnamed one in the recent list.
+  const send = (method, params) => page.evaluate((m) => window.chrome.webview.postMessage(m), { id: `shot-${method}`, method, params });
+  await send("prefs.set", { locale: "en-US" });
+  await page.getByRole("button", { name: "Disc menu", exact: true }).click();
+  await wait(2500);
+  await audit("08-menu-en");
+  await send("project.new");
+  await page.getByRole("button", { name: "Recent projects" }).click();
+  await page.locator("main li button").first().waitFor();
+  await audit("09-recent-en");
+
   console.log(JSON.stringify(report, null, 2));
   await browser.close();
 } finally {

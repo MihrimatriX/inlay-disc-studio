@@ -5,6 +5,7 @@ import { Preview } from "./Preview";
 import { SettingsForm } from "./SettingsForm";
 import { SectionsEditor } from "./SectionsEditor";
 import { BurnActions, type Actions } from "./BurnActions";
+import { ProjectTools } from "./ProjectTools";
 import type { Screen } from "./App";
 import type { View } from "./types";
 import ui from "./ui.module.css";
@@ -21,6 +22,7 @@ export function Menu({ view, go, actions }: { view: View; go: (s: Screen) => voi
         <button className={ui.tool} onClick={() => go("content")}><Icon name="back" size={15} stroke={2} />{t("builder.content.title")}</button>
         <span className={css.here}>{t("builder.menu.title")}</span>
         <div className={ui.spacer} />
+        <ProjectTools view={view} />
         <button className={ui.toolLined} onClick={() => go("editor")}>{t("builder.menu.editHtml")}</button>
       </div>
 

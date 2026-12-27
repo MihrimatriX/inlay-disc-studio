@@ -16,7 +16,8 @@ ya da kurar. Bu rehber diskin hazırlanmasını adım adım anlatır.
 3. Alttaki kapsül sürücünün durumunu gösterir: yeşil nokta ve "Boş DVD-R, 4,7 GB" gibi bir yazı, diske yazmaya
    hazır olduğu anlamına gelir. Gri nokta, sürücüde disk olmadığını gösterir.
 
-Daha önce kaydettiğin projeler **Son projeler**'de durur.
+Başlangıç her zaman **yeni bir disk** başlatır. Açık projeye dosya eklemek için Disk içeriği ekranını kullan.
+Önceki projeler, ad vermediklerin de dahil, **Son projeler**'de durur.
 
 ## 2. Disk içeriği
 
@@ -83,7 +84,7 @@ Menüyü HTML ve Liquid ile tamamen kendin şekillendirmek istersen **HTML olara
 - **Diske yaz:** Sürücüde boş ve yeterince büyük bir disk varsa birincil düğme budur (kısayol **Ctrl+B**).
 - **Disk tak:** Sürücüde disk yoksa ya da takılı disk küçükse düğme bu olur ve tepsiyi açar.
 - **ISO olarak kaydet:** Diski hemen yazmak yerine bir disk kalıbı dosyası oluşturur. Bu kalıp sonra yazılabilir
-  ya da Windows'ta çift tıklanarak denenebilir.
+  ya da Windows'ta çift tıklanarak denenebilir. Bitince **Klasörde göster** dosyayı Gezgin'de açar.
 
 Yazarken bir pencere ilerlemeyi, kalan süreyi ve yazma hızını gösterir. **Bitince kontrol et ve diski çıkar**
 işaretliyse Inlay, yazma bitince diskteki her dosyayı geri okuyup asıllarıyla karşılaştırır, sonucu ve okuma
@@ -108,6 +109,7 @@ daha yavaş bir hız seç.
 
 ![Ayarlar](img/06-ayarlar.png)
 
+- **Dil:** Türkçe ya da İngilizce. Uygulamayı ve açık projedeki disk menüsünü değiştirir.
 - **Vurgu rengi:** Turuncu, mavi ya da mor.
 - **Çevrimiçi bilgiler:** TMDB (film ve dizi), OMDb (IMDb, Rotten Tomatoes ve Metacritic puanları), fanart.tv
   (TMDB'de olmayan logo ve görseller), IGDB (oyun) ve SteamGridDB (oyun görselleri) anahtarları. Her servisin
@@ -123,7 +125,7 @@ daha yavaş bir hız seç.
 Inlay her değişikliği kendiliğinden kaydeder. **Ctrl+S** projeye bir ad ve yer verir (`.discproj`). Proje
 dosyası kaynak klasörlerin yerini, düzeltmelerini, şablon seçimini ve kendi şablonunu saklar. Klasörü başka
 bir yere taşıdıysan proje açılınca **Yerini göster** ile yeni yerini göstermen yeterli. Geri almak için
-**Ctrl+Z**, yinelemek için **Ctrl+Y**.
+**Ctrl+Z**, yinelemek için **Ctrl+Y**; aynı düğmeler Disk içeriği ve Disk menüsü ekranlarının üstünde de var.
 
 ## 9. Diski takan kişi ne görür?
 

@@ -207,6 +207,58 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_new_disc_starts_empty_and_the_unnamed_one_stays_in_recent_projects()
+    {
+        await _s.Add([Photos("Kapadokya")]);
+        var first = _s.Project.Id;
+        await Rpc.Call(_s, "project.new", default);
+        _s.View().Phase.Should().Be("empty");
+        await _s.Add([Photos("Ege", 4)]);
+        _s.View().Rows.Should().ContainSingle().Which.Title.Should().Be("Ege");
+
+        var recent = _s.View().Project.Recent.Should().ContainSingle().Which;
+        recent.Name.Should().Be("Kapadokya", "the file is named by id, the list is not");
+        recent.Auto.Should().BeTrue();
+        await _s.Open(recent.Path);
+        _s.Project.Id.Should().Be(first);
+        _s.View().Rows.Should().ContainSingle().Which.Title.Should().Be("Kapadokya");
+    }
+
+    [Fact]
+    public async Task A_project_file_that_cannot_be_read_leaves_the_open_project_alone()
+    {
+        await _s.Add([Photos()]);
+        var bad = Path.Combine(_dir, "bozuk.discproj");
+        File.WriteAllText(bad, "{ \"version\": 1, ");
+        var open = () => _s.Open(bad);
+        await open.Should().ThrowAsync<InvalidDataException>().WithMessage("bozuk.discproj okunamadı*");
+        var gone = () => _s.Open(Path.Combine(_dir, "yok.discproj"));
+        await gone.Should().ThrowAsync<IOException>().WithMessage("yok.discproj açılamadı*");
+        _s.View().Rows.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task The_language_changes_the_builder_and_the_disc_and_is_not_undone()
+    {
+        await _s.Add([Photos()]);
+        await _s.SetMenu(new MenuEdit(Remote: false));
+        var done = new TaskCompletionSource();
+        _s.Changed += v => { if (v.Phase == "ready" && v.Menu?.Templates.Any(t => t.Name == "Gallery") == true && Locale() == "en-US") done.TrySetResult(); };
+        _s.SetPrefs(new PrefsEdit(Locale: "en-US"));
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+
+        var v = _s.View();
+        v.Prefs.Locale.Should().Be("en-US");
+        v.Rows.Single().Should().Match<RowView>(r => r.KindLabel == "Photos" && r.Info == "6 photos");
+        v.Editor!.Settings.Should().Contain(x => x.Key == "columns" && x.Label == "Columns");
+        await _s.Undo();
+        Locale().Should().Be("en-US");
+        Prefs.Load(Path.Combine(_dir, "prefs.json")).Locale.Should().Be("en-US");
+
+        string? Locale() => JsonDocument.Parse(_s.Data()).RootElement.GetProperty("disc").GetProperty("locale").GetString();
+    }
+
+    [Fact]
     public async Task Preview_serves_the_hosted_render_with_a_stand_in_launcher_and_disc_files()
     {
         await _s.Add([Photos()]);

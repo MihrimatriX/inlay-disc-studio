@@ -71,7 +71,7 @@ public static class DiscIcon
 
         using var mask = new MagickImage(MagickColors.Transparent, 256, 256);
         new Drawables().FillColor(MagickColors.White).RoundRectangle(0, 0, 255, 255, 56, 56).Draw(mask);
-        img.Alpha(AlphaOption.Set);
+        img.Alpha(AlphaAction.Set);
         img.Composite(mask, CompositeOperator.DstIn);
         return img;
     }

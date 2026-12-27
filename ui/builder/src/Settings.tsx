@@ -5,6 +5,8 @@ import type { View } from "./types";
 import ui from "./ui.module.css";
 import css from "./Settings.module.css";
 
+/** Each language in its own name, so it can be found from the other one. */
+const LOCALES = [["tr-TR", "Türkçe"], ["en-US", "English"]] as const;
 const ACCENTS = ["orange", "blue", "purple"] as const;
 
 /** Ayarlar: accent colour and, under Gelişmiş, every technical option (§11: nowhere else). */
@@ -19,6 +21,12 @@ export function Settings({ view, close }: { view: View; close: () => void }) {
       <section ref={box} role="dialog" aria-modal="true" aria-labelledby="settings-h" className={css.dialog}>
         <h1 id="settings-h" className={css.h1}>{t("builder.settings.title")}</h1>
         <div className={css.body}>
+          <label className={css.field}><span className={ui.label}>{t("builder.settings.language")}</span>
+            <select className={ui.select} value={p.locale} onChange={(e) => set({ locale: e.target.value })}>
+              {LOCALES.map(([v, name]) => <option key={v} value={v} lang={v.slice(0, 2)}>{name}</option>)}
+            </select>
+            <small className={ui.note}>{t("builder.settings.languageHelp")}</small></label>
+
           <fieldset className={css.group}>
             <legend className={ui.label}>{t("builder.settings.accent")}</legend>
             <div className={css.accents}>

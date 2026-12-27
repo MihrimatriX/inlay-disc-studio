@@ -103,7 +103,7 @@ public sealed class Composer
             {
                 Package = _o.ThemePackage ?? StandardTheme(home),
                 Version = "1.0.0",
-                Palette = _paletteSource is { } src ? PaletteExtractor.FromImage(src) : DefaultPalette,
+                Palette = Palette(_paletteSource) ?? DefaultPalette, // a damaged picture must not stop the disc
                 Settings = _o.ThemeSettings?.ToDictionary(kv => kv.Key, kv => System.Text.Json.JsonSerializer.SerializeToElement(kv.Value)),
             },
             Sections = sections,
@@ -527,7 +527,14 @@ public sealed class Composer
     // ---------------- helpers ----------------
 
     string? Art(string? source, string disk, uint max) =>
-        source is not null && File.Exists(source) ? Put(Unique(disk), new ImageJob(source, ImageRole.Fitted, max, WidthOnly: true)) : null;
+        source is not null && File.Exists(source) && Readable(source) ? Put(Unique(disk), new ImageJob(source, ImageRole.Fitted, max, WidthOnly: true)) : null;
+
+    /// <summary>A damaged poster is left out here; found while preparing the disc it would fail the whole job.</summary>
+    static bool Readable(string image)
+    {
+        try { return new ImageMagick.MagickImageInfo(image).Width > 0; }
+        catch (ImageMagick.MagickException) { return false; }
+    }
 
     string? Frame(SourceFile video, double atSec, string disk, uint max) =>
         _analysis.FactsOf(video).Media?.Video is null ? null : Put(Unique(disk), new FrameJob(video.FullPath, Math.Max(0, atSec), max));

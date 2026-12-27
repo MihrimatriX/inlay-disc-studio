@@ -45,6 +45,8 @@
 .toolFilled { composes: tool; background: var(--control); color: var(--text); }
 .toolLined { composes: tool; padding: 0 16px; background: var(--control); box-shadow: var(--control-line); color: var(--text); gap: 8px; }
 
+.toolIcon { composes: tool; padding: 0; width: 36px; justify-content: center; }
+
 .toolbar { display: flex; align-items: center; gap: 6px; padding: 2px 18px 12px; min-height: 50px; }
 .divider { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.1); margin: 0 6px; }
 .spacer { flex: 1; }

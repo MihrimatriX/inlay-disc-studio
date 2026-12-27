@@ -3,17 +3,15 @@ import { call } from "./host";
 import { t } from "./i18n";
 import type { View } from "./types";
 
-export async function pickFolder() {
-  const paths = await call<string[]>("dialog.folder");
-  if (paths.length > 0) await call("content.add", { paths });
-  return paths.length > 0;
+/** `fresh` starts a new disc (Başlangıç); otherwise the content joins the open one. */
+async function add(paths: string[], fresh: boolean) {
+  if (paths.length === 0) return;
+  if (fresh) await call("project.new");
+  await call("content.add", { paths });
 }
 
-export async function pickFiles() {
-  const paths = await call<string[]>("dialog.files", { filter: t("builder.filter.all") });
-  if (paths.length > 0) await call("content.add", { paths });
-  return paths.length > 0;
-}
+export const pickFolder = async (fresh = false) => add(await call<string[]>("dialog.folder"), fresh);
+export const pickFiles = async (fresh = false) => add(await call<string[]>("dialog.files", { filter: t("builder.filter.all") }), fresh);
 
 export async function save(view: View) {
   if (view.project.named) return call("project.save");

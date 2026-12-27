@@ -2,7 +2,8 @@
 import { useState, type DragEvent } from "react";
 import { drop } from "./host";
 
-export function useDrop(after?: () => void) {
+/** `fresh`: what is dropped starts a new disc (Başlangıç) instead of joining the open one. */
+export function useDrop(fresh = false) {
   const [over, setOver] = useState(false);
   const has = (e: DragEvent) => [...e.dataTransfer.types].includes("Files");
   return {
@@ -14,8 +15,7 @@ export function useDrop(after?: () => void) {
         e.preventDefault();
         setOver(false);
         if (e.dataTransfer.files.length === 0) return;
-        const paths = await drop(e.dataTransfer.files);
-        if (paths.length > 0) after?.();
+        await drop(e.dataTransfer.files, fresh);
       },
     },
   };
