@@ -4,7 +4,7 @@ export type DiscMedia = "cd700" | "dvd5" | "dvd9";
 export type ContentKind = "movie" | "series" | "album" | "gallery" | "app" | "document";
 
 export interface View {
-  project: { name: string; path?: string; named: boolean; missing: string[]; canUndo: boolean; canRedo: boolean; recent: { path: string; name: string }[] };
+  project: { name: string; path?: string; named: boolean; missing: string[]; canUndo: boolean; canRedo: boolean; recent: { path: string; name: string; auto: boolean }[] };
   phase: "empty" | "analyzing" | "ready";
   progress?: number;
   error?: string;

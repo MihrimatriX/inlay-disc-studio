@@ -6,6 +6,7 @@ import { size } from "./format";
 import { Icon } from "./icons";
 import { useDrop } from "./drop";
 import { Footer } from "./Footer";
+import { ProjectTools } from "./ProjectTools";
 import type { Actions } from "./BurnActions";
 import { MatchCard } from "./MatchCard";
 import type { Screen } from "./App";
@@ -45,12 +46,13 @@ export function Content({ view, go, actions }: { view: View; go: (s: Screen) => 
       <div className={ui.toolbar}>
         <button className={ui.tool} onClick={() => go("start")}><Icon name="back" size={15} stroke={2} />{t("builder.back")}</button>
         <span className={ui.divider} />
-        <button className={ui.toolFilled} onClick={pickFiles}><Icon name="add" size={15} stroke={2} />{t("builder.content.add")}</button>
+        <button className={ui.toolFilled} onClick={() => pickFiles()}><Icon name="add" size={15} stroke={2} />{t("builder.content.add")}</button>
         <button className={ui.tool} onClick={remove} disabled={selected.length === 0}><Icon name="remove" size={15} stroke={2} />{t("builder.content.remove")}</button>
         <div className={ui.spacer} />
         {view.phase === "analyzing" && (
           <span className={ui.note} role="status">{t("builder.content.analyzing")}{view.progress != null && <span className="num"> {percent(view.progress)}</span>}</span>
         )}
+        <ProjectTools view={view} />
         <button className={ui.toolLined} onClick={() => go("menu")} disabled={!view.menu}><Icon name="screen" size={15} stroke={1.8} />{t("builder.menu.title")}</button>
       </div>
 

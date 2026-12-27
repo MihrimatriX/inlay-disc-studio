@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased — Lighter updates while editing, analysis and match feedback
+## 0.4.0 — New disc, language, safer closing, dependency updates
+
+- Başlangıç starts a new disc: a folder chosen or dropped there used to join the open project, and nothing in the UI
+  called `project.new`. "Ekle" and drops on Disk içeriği still add. An unnamed project stays under Son projeler with its
+  own name ("Otomatik kaydedildi").
+- Ayarlar › Dil: Türkçe or English. It changes the builder (standard template labels too) and the open project's disc
+  menu; a project opened later keeps the language it was made in. The en-US strings existed, but nothing could select them.
+- Closing the window during a burn asks first, then waits for the drive to stop; it used to cancel at once.
+- A damaged or missing `.discproj` says so and leaves the open project alone (double-clicking one crashed Inlay). Host
+  calls that fail behind a button show their message instead of doing nothing.
+- A damaged poster or cover no longer leaves the screen at "İçerik inceleniyor"; the disc is made without that picture.
+- Undo, redo and Kaydet buttons on Disk içeriği and Disk menüsü; "Klasörde göster" after an ISO is saved.
+- Security: Vite 8.4.6 (one critical audit entry, seven advisories in the dev server), Magick.NET 15.1.2 (ImageMagick's
+  decoder memory-safety fixes; Inlay opens pictures it did not make), Fluid 3.0.1 (stack overflow from deeply nested
+  templates), .NET SDK 10.0.405 (the installer ships its runtime). `npm audit` runs in CI, Dependabot opens weekly updates.
+- All other npm and NuGet packages and the GitHub Actions are at their latest version, except: FluentAssertions 7
+  (ADR 0002), ProtectedData 10 and @types/node 24 (they follow .NET 10 and Node LTS), and the FFmpeg pin (below).
+- CI drives the real builder through its screens and keeps the pictures as the `builder-screens` artifact.
+
+### Lighter updates while editing, analysis and match feedback
 
 - Disk menüsü › theme settings: a slider or colour picker sends its value when the drag ends or the picker closes, not
   on every input event. A 30-step drag used to make 30 `theme.setting` calls, each a project clone for undo, a Fluid

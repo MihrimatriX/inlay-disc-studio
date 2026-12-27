@@ -25,7 +25,7 @@ public static class ImagePipeline
         var ext = Ext(source);
         var info = new MagickImageInfo(source);
         var (w, h) = ((int)info.Width, (int)info.Height);
-        if (info.Orientation is OrientationType.LeftTop or OrientationType.RightTop or OrientationType.RightBottom or OrientationType.LeftBottom) (w, h) = (h, w);
+        if (info.Orientation is Orientation.LeftTop or Orientation.RightTop or Orientation.RightBottom or Orientation.LeftBottom) (w, h) = (h, w);
         var animated = ext is ".gif" or ".webp" && MagickImageInfo.ReadCollection(source).Take(2).Count() > 1;
         if (Browser.Contains(ext) && (animated || ext == ".svg" || Math.Max(w, h) <= DisplayMax))
             return new DisplayPlan(ext, w, h, Copy: true, animated);

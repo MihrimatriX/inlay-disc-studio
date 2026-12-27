@@ -4,12 +4,14 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { global-json-file: global.json }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
       - run: npm ci
+      # NuGet does the same on every restore (NU1901–NU1904 are errors here).
+      - run: npm audit --audit-level=high
       # The page SDK (embedded in the launcher and the builder) and the builder UI (copied next to Inlay.exe).
       - run: npm run build
       - name: FFmpeg (LGPL build used by the builder and the media tests)
@@ -20,7 +22,9 @@ jobs:
         run: |
           gh release download "$FFMPEG_TAG" --repo BtbN/FFmpeg-Builds -p "$FFMPEG_NAME.zip" -p checksums.sha256 -D tools/dl
           (cd tools/dl && grep "$FFMPEG_NAME.zip" checksums.sha256 | sha256sum -c -)
-          unzip -q tools/dl/*.zip -d tools && mv "tools/$FFMPEG_NAME" tools/ffmpeg
+          # Windows' own bsdtar: the runner image no longer has unzip, and Git's tar cannot read zip files.
+          "$SYSTEMROOT/System32/tar.exe" -xf "tools/dl/$FFMPEG_NAME.zip" -C tools
+          mv "tools/$FFMPEG_NAME" tools/ffmpeg
       - name: Launcher (NativeAOT, must stay ≤ 10 MB)
         shell: pwsh
         run: |
@@ -29,3 +33,13 @@ jobs:
           if ($mb -gt 10) { throw "Baslat.exe is $mb MB" }
       - run: dotnet test --solution Inlay.slnx
       - run: npm test
+      # The real Inlay.exe over CDP, start to finish: fails when a screen does not open; the pictures are kept for review.
+      - name: Builder screens
+        shell: bash
+        run: |
+          node scripts/make-sample.mjs artifacts/sample/src
+          node scripts/builder-shot.mjs src/Inlay.Builder/bin/Debug/net10.0-windows/win-x64/Inlay.exe "artifacts/sample/src/Kuzey Rüzgârı (2023)" artifacts/shots
+        timeout-minutes: 8
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: builder-screens, path: artifacts/shots, if-no-files-found: ignore }

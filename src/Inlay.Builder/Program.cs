@@ -24,7 +24,11 @@ static class Program
         var window = new MainWindow(session, prefs);
         // "Inlay.exe proje.discproj" (double-click on a project) opens it once the UI is up.
         if (args.Length > 0 && args[0].EndsWith(DiscProject.Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(args[0]))
-            window.ContentRendered += async (_, _) => await session.Open(Path.GetFullPath(args[0]));
+            window.ContentRendered += async (_, _) =>
+            {
+                try { await session.Open(Path.GetFullPath(args[0])); }
+                catch (Exception e) when (e is IOException or InvalidDataException) { MessageBox.Show(window, e.Message, "Inlay", MessageBoxButton.OK, MessageBoxImage.Warning); }
+            };
         return app.Run(window);
     }
 
@@ -55,7 +59,7 @@ static class Program
             Console.WriteLine(Path.GetFullPath(iso));
             return 0;
         }
-        catch (Exception e) when (e is BuildBlockedException or InvalidOperationException or IOException or ArgumentException)
+        catch (Exception e) when (e is BuildBlockedException or InvalidOperationException or IOException or InvalidDataException or ArgumentException)
         {
             Console.Error.WriteLine(e.Message);
             return 1;

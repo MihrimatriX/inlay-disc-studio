@@ -62,13 +62,17 @@ public sealed partial class Session
         KeepOriginals = _prefs.KeepOriginals, MaxCompatibility = _prefs.MaxCompatibility, Encoder = _prefs.Encoder, Locale = _prefs.Locale,
     };
 
-    string T(string key, params object[] args) => args.Length == 0 ? Text.Get(key, Project.Locale) : string.Format(CultureInfo.GetCultureInfo(Project.Locale), Text.Get(key, Project.Locale), args);
+    /// <summary>The builder's own text, in the app language; <see cref="DiscProject.Locale"/> is the language of the disc.</summary>
+    string T(string key, params object[] args) => args.Length == 0 ? Text.Get(key, _prefs.Locale) : string.Format(Culture, Text.Get(key, _prefs.Locale), args);
+    CultureInfo Culture => CultureInfo.GetCultureInfo(_prefs.Locale);
 
     // ---------------- project ----------------
 
+    /// <summary>Starts an empty project. An open one that was never given a name stays reachable under "Son projeler".</summary>
     public void New()
     {
         _work?.Cancel();
+        if (Path is null && Project.Sources.Count > 0 && File.Exists(AutoPath)) _prefs.Opened(AutoPath);
         Project = Fresh();
         Path = null;
         (_analysis, _draft, _manifest, _ui, _theme) = (null, null, null, null, null);
@@ -79,8 +83,13 @@ public sealed partial class Session
 
     public async Task Open(string path)
     {
+        DiscProject project;
+        // Read first: a file that cannot be opened leaves the current project as it is.
+        try { project = DiscProject.Load(path); }
+        catch (Exception e) when (e is JsonException or InvalidDataException) { throw new InvalidDataException(T("builder.open.damaged", System.IO.Path.GetFileName(path)), e); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new IOException(T("builder.open.unreadable", System.IO.Path.GetFileName(path)), e); }
         New();
-        Project = DiscProject.Load(path);
+        Project = project;
         Path = path.StartsWith(System.IO.Path.Combine(InlayFolders.Root, "projects"), StringComparison.OrdinalIgnoreCase) ? null : path;
         _prefs.Opened(path);
         await Rebuild(Stage.Analyze);
@@ -92,6 +101,7 @@ public sealed partial class Session
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
         if (Project.Name.Length == 0) Project.Name = System.IO.Path.GetFileNameWithoutExtension(path);
         Project.Save(path);
+        _recentNames.TryRemove(path, out _);
         if (path != AutoPath) { Path = path; _prefs.Opened(path); }
         Publish();
     }
@@ -109,6 +119,7 @@ public sealed partial class Session
         var before = Project;
         to.Push(Project.Clone());
         Project = from.Pop();
+        Project.Locale = before.Locale; // a preference, not an edit
         await Rebuild(Needed(before, Project));
     }
 
@@ -262,7 +273,7 @@ public sealed partial class Session
         using var doc = JsonDocument.Parse(files["theme.json"]);
         var json = System.Text.Json.Nodes.JsonNode.Parse(doc.RootElement.GetRawText())!.AsObject();
         json["id"] = "user." + Names.DiscSegment(theme.Theme.Id.Split('.')[^1], 40).ToLowerInvariant();
-        json["name"] = T("builder.theme.copyName", theme.Theme.Name);
+        json["name"] = T("builder.theme.copyName", ThemeText(theme.Theme.Name));
         json.Remove("$schema");
         files["theme.json"] = Encoding.UTF8.GetBytes(json.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         return Mutate(p => p.UserTheme = Encode(files), Stage.Compose);
@@ -310,10 +321,13 @@ public sealed partial class Session
         if (e.Speed is { } sp) _prefs.Speed = sp;
         if (e.Verify is { } v) _prefs.Verify = v;
         if (e.Recorder is { } r) _prefs.Recorder = r.Length == 0 ? null : r;
+        if (e.Locale is { } l) _prefs.Locale = Text.Resolve(l);
         _prefs.Save();
         // Advanced options that change how files are prepared apply to the open project too.
         if (e.KeepOriginals is not null || e.MaxCompatibility is not null || e.Encoder is not null)
             _ = Mutate(p => (p.KeepOriginals, p.MaxCompatibility, p.Encoder) = (_prefs.KeepOriginals, _prefs.MaxCompatibility, _prefs.Encoder), Stage.Compose);
+        // The open disc's menu follows the app language; a project opened later keeps the language it was made in.
+        else if (e.Locale is not null) _ = Mutate(p => p.Locale = _prefs.Locale, Stage.Compose, snapshot: false);
         else Publish();
     }
 
@@ -413,8 +427,9 @@ public sealed partial class Session
             if (_draft is not null) Autosave();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ThemeException or MediaException or InvalidDataException)
+        catch (Exception e) when (e is not OutOfMemoryException)
         {
+            // Whatever one odd file makes a parser throw, the screen must leave "İçerik inceleniyor" and say so.
             (_phase, _progress, _error) = (_draft is null ? "empty" : "ready", null, e.Message);
         }
         Publish();
@@ -561,4 +576,4 @@ public sealed partial class Session
 public sealed record MatchCard(string Question, IReadOnlyList<MatchCandidate> Candidates, bool NotFound);
 public sealed record MenuEdit(bool? Autoplay = null, bool? Remote = null, string? Title = null, string? Label = null, string? Icon = null);
 public sealed record PrefsEdit(string? Accent = null, bool? KeepOriginals = null, bool? MaxCompatibility = null, VideoEncoder? Encoder = null,
-    int? UdfRevision = null, int? Speed = null, bool? Verify = null, string? Recorder = null);
+    int? UdfRevision = null, int? Speed = null, bool? Verify = null, string? Recorder = null, string? Locale = null);

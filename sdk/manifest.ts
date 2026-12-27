@@ -9,9 +9,9 @@
  * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
  */
 export type RelPath = string;
+export type Id = string;
 export type Semver = string;
 export type Hex = string;
-export type Id = string;
 export type Movie = ItemBase & {
   type: "movie";
   originalTitle?: string;
@@ -45,7 +45,6 @@ export type Movie = ItemBase & {
     provider?: "tmdb" | "nfo" | "manual";
     externalId?: string;
   };
-  [k: string]: unknown;
 };
 export type Lang = string;
 /**
@@ -131,7 +130,6 @@ export type Series = ItemBase & {
     provider?: "tmdb" | "nfo" | "manual";
     externalId?: string;
   };
-  [k: string]: unknown;
 };
 export type Album = ItemBase & {
   type: "album";
@@ -156,9 +154,9 @@ export type Album = ItemBase & {
       title: string;
       artist?: string;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * .lrc (zamanlı) veya .txt
        */
-      lyrics?: string;
+      lyrics?: RelPath;
       media: MediaFile;
     },
     ...{
@@ -168,13 +166,12 @@ export type Album = ItemBase & {
       title: string;
       artist?: string;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * .lrc (zamanlı) veya .txt
        */
-      lyrics?: string;
+      lyrics?: RelPath;
       media: MediaFile;
     }[]
   ];
-  [k: string]: unknown;
 };
 export type Gallery = ItemBase & {
   type: "gallery";
@@ -188,7 +185,7 @@ export type Gallery = ItemBase & {
     /**
      * Bir album.tracks[].id
      */
-    music?: string;
+    music?: Id;
     transition?: "fade" | "kenburns" | "slide" | "none";
   };
   /**
@@ -198,13 +195,13 @@ export type Gallery = ItemBase & {
     {
       id: Id;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * Görüntülenecek (WebView2 uyumlu) sürüm: AVIF/WebP/JPEG.
        */
-      file: string;
+      file: RelPath;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * HEIC/RAW/TIFF orijinal (opsiyonel).
        */
-      original?: string;
+      original?: RelPath;
       thumb: RelPath;
       blurhash?: string;
       width: number;
@@ -218,18 +215,21 @@ export type Gallery = ItemBase & {
         lat?: number;
         lon?: number;
       };
-      media?: MediaFile1;
+      /**
+       * kind=video ise.
+       */
+      media?: MediaFile;
     },
     ...{
       id: Id;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * Görüntülenecek (WebView2 uyumlu) sürüm: AVIF/WebP/JPEG.
        */
-      file: string;
+      file: RelPath;
       /**
-       * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+       * HEIC/RAW/TIFF orijinal (opsiyonel).
        */
-      original?: string;
+      original?: RelPath;
       thumb: RelPath;
       blurhash?: string;
       width: number;
@@ -243,10 +243,12 @@ export type Gallery = ItemBase & {
         lat?: number;
         lon?: number;
       };
-      media?: MediaFile1;
+      /**
+       * kind=video ise.
+       */
+      media?: MediaFile;
     }[]
   ];
-  [k: string]: unknown;
 };
 export type App = ItemBase & {
   type: "app";
@@ -259,9 +261,9 @@ export type App = ItemBase & {
   description?: string;
   backdrop?: RelPath;
   /**
-   * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+   * Şeffaf oyun logosu (SteamGridDB); şablon başlık yerine gösterir.
    */
-  logo?: string;
+  logo?: RelPath;
   screenshots?: RelPath[];
   trailer?: MediaFile;
   installSizeBytes?: number;
@@ -305,7 +307,6 @@ export type App = ItemBase & {
      */
     silentArgs?: string[];
   };
-  [k: string]: unknown;
 };
 export type File = ItemBase & {
   type: "file";
@@ -313,31 +314,6 @@ export type File = ItemBase & {
   mime?: string;
   description?: string;
   sizeBytes?: number;
-  [k: string]: unknown;
-};
-export type Action = {
-  id: Id;
-  label: string;
-  icon?: "play" | "install" | "run" | "folder" | "document" | "web" | "music" | "image" | "info" | "trailer";
-  /**
-   * play/playlist/slideshow → oynatıcı; install/run → süreç başlat; open → ShellExecute; openFolder → Explorer; url → varsayılan tarayıcı (onaylı).
-   */
-  kind: "play" | "playlist" | "slideshow" | "install" | "run" | "open" | "openFolder" | "url";
-  /**
-   * relPath (çoğu tür), item/track id (play/playlist/slideshow) veya https URL (url).
-   */
-  target?: string;
-  args?: string[];
-  workingDir?: RelPath;
-  /**
-   * true → ShellExecute verb=runas (UAC).
-   */
-  elevated?: boolean;
-  /**
-   * Çalıştırmadan önce gösterilecek onay metni.
-   */
-  confirm?: string;
-  closeLauncher?: "never" | "onStart" | "onExit";
 };
 
 /**
@@ -374,7 +350,7 @@ export interface DiscStudioManifestV1 {
     /**
      * Hero alanında öne çıkan öğe.
      */
-    featured?: string;
+    featured?: Id;
     /**
      * Disk takılınca öne çıkan öğe menü beklemeden oynatılır (builder: Disk takılınca › Hemen oynat).
      */
@@ -394,7 +370,7 @@ export interface DiscStudioManifestV1 {
       /**
        * view=item veya series ise açılacak öğe.
        */
-      item?: string;
+      item?: Id;
       /**
        * view=collection ise hangi tür.
        */
@@ -507,9 +483,9 @@ export interface MediaFile {
   subtitles?: {
     lang: Lang;
     /**
-     * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+     * Harici altyazı (WebVTT'ye dönüştürülmüş olmalı).
      */
-    file?: string;
+    file?: RelPath;
     /**
      * Gömülü track index'i.
      */
@@ -532,45 +508,33 @@ export interface Playback {
    */
   normalized?: boolean;
   /**
-   * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
+   * Normalize edildiyse orijinal dosya (diskte tutulduysa).
    */
-  original?: string;
+  original?: RelPath;
 }
-/**
- * kind=video ise.
- */
-export interface MediaFile1 {
-  file: RelPath;
-  sizeBytes: number;
-  container?: string;
-  durationSec?: number;
-  video?: {
-    codec?: string;
-    width?: number;
-    height?: number;
-    fps?: number;
-    hdr?: "none" | "hdr10" | "hlg" | "dolby-vision";
-  };
-  audio?: {
-    codec: string;
-    lang?: Lang;
-    channels?: number;
-    title?: string;
-    default?: boolean;
-  }[];
-  subtitles?: {
-    lang: Lang;
-    /**
-     * Disk köküne göre göreli yol, '/' ayraçlı. Mutlak yol, '..' veya URL yasak.
-     */
-    file?: string;
-    /**
-     * Gömülü track index'i.
-     */
-    embedded?: number;
-    forced?: boolean;
-  }[];
-  playback: Playback;
+export interface Action {
+  id: Id;
+  label: string;
+  icon?: "play" | "install" | "run" | "folder" | "document" | "web" | "music" | "image" | "info" | "trailer";
+  /**
+   * play/playlist/slideshow → oynatıcı; install/run → süreç başlat; open → ShellExecute; openFolder → Explorer; url → varsayılan tarayıcı (onaylı).
+   */
+  kind: "play" | "playlist" | "slideshow" | "install" | "run" | "open" | "openFolder" | "url";
+  /**
+   * relPath (çoğu tür), item/track id (play/playlist/slideshow) veya https URL (url).
+   */
+  target?: string;
+  args?: string[];
+  workingDir?: RelPath;
+  /**
+   * true → ShellExecute verb=runas (UAC).
+   */
+  elevated?: boolean;
+  /**
+   * Çalıştırmadan önce gösterilecek onay metni.
+   */
+  confirm?: string;
+  closeLauncher?: "never" | "onStart" | "onExit";
 }
 
 /** Kısa ad */

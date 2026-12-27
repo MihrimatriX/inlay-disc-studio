@@ -31,6 +31,10 @@ sealed class MainWindow : Window
     readonly FontFamily _geist = new(new Uri("pack://application:,,,/"), "./Fonts/#Geist");
     CancellationTokenSource? _job;
     bool _busy;
+    bool _closing;
+    string _locale;
+    string? _lastIso;
+    readonly List<(Border Button, string Key)> _captions = [];
     bool _maxHot;
 
     static readonly Color Bg = Color.FromRgb(0x0f, 0x10, 0x13);
@@ -38,7 +42,7 @@ sealed class MainWindow : Window
 
     public MainWindow(Session session, Prefs prefs)
     {
-        (_session, _prefs) = (session, prefs);
+        (_session, _prefs, _locale) = (session, prefs, prefs.Locale);
         Title = "Inlay";
         Width = 1440; Height = 900; MinWidth = 1100; MinHeight = 700;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -59,10 +63,10 @@ sealed class MainWindow : Window
         _project.FontFamily = _geist; _project.FontSize = 13; _project.Foreground = Muted; _project.Margin = new Thickness(10, 0, 0, 0);
         brand.Children.Add(_project);
         bar.Children.Add(brand);
-        bar.Children.Add(Caption(1, "M1 6h10", Text.Get("builder.window.minimize", _prefs.Locale), () => WindowState = WindowState.Minimized));
-        _maxButton = Caption(2, "M1.5 1.5h9v9h-9z", Text.Get("builder.window.maximize", _prefs.Locale), ToggleMaximize);
+        bar.Children.Add(Caption(1, "M1 6h10", "builder.window.minimize", () => WindowState = WindowState.Minimized));
+        _maxButton = Caption(2, "M1.5 1.5h9v9h-9z", "builder.window.maximize", ToggleMaximize);
         bar.Children.Add(_maxButton);
-        bar.Children.Add(Caption(3, "M1.5 1.5l9 9M10.5 1.5l-9 9", Text.Get("builder.window.close", _prefs.Locale), Close, close: true));
+        bar.Children.Add(Caption(3, "M1.5 1.5l9 9M10.5 1.5l-9 9", "builder.window.close", Close, close: true));
 
         // bg token: the same radial light the page paints below the title bar, so the two meet without a seam.
         var root = new Grid
@@ -85,15 +89,38 @@ sealed class MainWindow : Window
         StateChanged += (_, _) => root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
         SourceInitialized += (_, _) => Native(new WindowInteropHelper(this).Handle);
         Loaded += async (_, _) => await Start();
-        Closing += (_, _) => _job?.Cancel();
+        Closing += OnClosing;
         _session.Changed += v => Dispatcher.BeginInvoke(() => Post("state", v));
     }
 
-    Border Caption(int column, string path, string label, Action click, bool close = false)
+    /// <summary>Closing in the middle of a burn ruins the disc, so it asks first and then waits for the drive to stop.</summary>
+    void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_busy || _closing) return; // a second close does not wait for a drive that never answers
+        var sure = MessageBox.Show(this, Text.Get("builder.window.closeBusy", _prefs.Locale), "Inlay", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        if (sure && !_busy) return; // the job ended while the question was open
+        e.Cancel = true;
+        if (!sure) return;
+        _closing = true;
+        _job?.Cancel();
+    }
+
+    void NameCaptions()
+    {
+        foreach (var (b, key) in _captions)
+        {
+            var label = Text.Get(key, _locale);
+            b.ToolTip = label;
+            AutomationProperties.SetName(b, label);
+        }
+    }
+
+    Border Caption(int column, string path, string key, Action click, bool close = false)
     {
         var icon = new System.Windows.Shapes.Path { Data = Geometry.Parse(path), Stroke = Muted, StrokeThickness = 1.2, Width = 10, Height = 10, Stretch = Stretch.None };
-        var b = new Border { Background = Brushes.Transparent, Child = icon, ToolTip = label };
-        AutomationProperties.SetName(b, label);
+        var b = new Border { Background = Brushes.Transparent, Child = icon };
+        _captions.Add((b, key));
+        NameCaptions();
         WindowChrome.SetIsHitTestVisibleInChrome(b, true);
         Grid.SetColumn(b, column);
         var hot = close ? new SolidColorBrush(Color.FromRgb(0xc4, 0x2b, 0x1c)) : new SolidColorBrush(Color.FromArgb(0x14, 255, 255, 255));
@@ -180,7 +207,13 @@ sealed class MainWindow : Window
             Close();
             return;
         }
-        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Analysis.Online.InlayFolders.Root, "WebView2"));
+        var options = new CoreWebView2EnvironmentOptions();
+#if DEBUG
+        // scripts/builder-shot.mjs needs its debugging port. On the CI runner WebView2 starts without the arguments in this
+        // variable, so a debug build hands them over itself. Release builds never do: the port gives full control of the page.
+        options.AdditionalBrowserArguments = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+#endif
+        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Analysis.Online.InlayFolders.Root, "WebView2"), options);
         await _web.EnsureCoreWebView2Async(env);
         var core = _web.CoreWebView2;
         core.Settings.AreDevToolsEnabled = Environment.GetEnvironmentVariable("INLAY_DEVTOOLS") == "1";
@@ -201,7 +234,11 @@ sealed class MainWindow : Window
     {
         if (_web.CoreWebView2 is null) return;
         _web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new Dictionary<string, object?> { ["event"] = name, ["data"] = data }, Rpc.Json));
-        if (name == "state" && data is View v) _project.Text = v.Project.Name.Length > 0 ? "/ " + v.Project.Name : "";
+        if (name != "state" || data is not View v) return;
+        _project.Text = v.Project.Name.Length > 0 ? "/ " + v.Project.Name : "";
+        if (_locale == v.Prefs.Locale) return;
+        _locale = v.Prefs.Locale;
+        NameCaptions();
     }
 
     async void OnMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -229,7 +266,7 @@ sealed class MainWindow : Window
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new Dictionary<string, object?> { ["id"] = id, ["ok"] = ok, [ok ? "result" : "error"] = result }, Rpc.Json));
 
     static bool IsHost(string method) => method.StartsWith("dialog.", StringComparison.Ordinal) || method.StartsWith("window.", StringComparison.Ordinal)
-        || method is "content.drop" or "job.cancel" or "burn.check" or "disc.tray" || Jobs.Contains(method);
+        || method is "content.drop" or "iso.reveal" or "job.cancel" or "burn.check" or "disc.tray" || Jobs.Contains(method);
 
     /// <summary>Long jobs: one at a time, progress pushed as "job" events, cancellable.</summary>
     static readonly string[] Jobs = ["iso.export", "burn.start", "burn.iso", "disc.erase", "disc.read"];
@@ -258,7 +295,11 @@ sealed class MainWindow : Window
             case "content.drop":
                 // Dropped File objects arrive as WebView2 additional objects; only the host can read their paths.
                 var paths = e.AdditionalObjects?.OfType<CoreWebView2File>().Select(f => f.Path).ToArray() ?? [];
-                if (paths.Length > 0) await _session.Add(paths);
+                if (paths.Length > 0)
+                {
+                    if (p.ValueKind == JsonValueKind.Object && p.TryGetProperty("fresh", out var fresh) && fresh.ValueKind == JsonValueKind.True) _session.New();
+                    await _session.Add(paths);
+                }
                 return paths;
             case "window.modal":
                 _dim.Visibility = p.GetProperty("on").GetBoolean() ? Visibility.Visible : Visibility.Collapsed;
@@ -282,7 +323,7 @@ sealed class MainWindow : Window
                     object result;
                     switch (job)
                     {
-                        case "iso.export": await _session.ExportIso(p.GetProperty("path").GetString()!, progress, _job.Token); result = true; break;
+                        case "iso.export": await _session.ExportIso(p.GetProperty("path").GetString()!, progress, _job.Token); _lastIso = p.GetProperty("path").GetString(); result = true; break;
                         case "burn.start": result = await _session.Burn(Check(), progress, _job.Token); break;
                         case "burn.iso": result = await _session.BurnIso(p.GetProperty("path").GetString()!, Check(), progress, _job.Token); break;
                         case "disc.erase": await _session.Erase(progress, _job.Token); result = true; break;
@@ -296,8 +337,16 @@ sealed class MainWindow : Window
                     JobLog.Write($"{job} {(ex is OperationCanceledException ? "cancelled" : $"failed {ex}")}");
                     throw;
                 }
-                finally { _busy = false; }
+                finally
+                {
+                    _busy = false;
+                    if (_closing) _ = Dispatcher.BeginInvoke(Close);
+                }
             }
+            case "iso.reveal":
+                // Only the image this window just wrote: the page never names a path to open.
+                if (_lastIso is { } iso && File.Exists(iso)) System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{iso}\"")?.Dispose();
+                return null;
             case "job.cancel":
                 _job?.Cancel();
                 return null;

@@ -29,12 +29,27 @@ export function App() {
     const prev = last.current;
     // A drop on Başlangıç: the kind is recognised and the menu selection follows; the content opens (§3.1).
     if (view.kind && view.kind !== prev?.kind) setKind(view.kind);
-    if (prev && prev.phase === "empty" && view.phase !== "empty") setScreen((s) => (s === "start" ? "content" : s));
+    // A project double-clicked in Explorer is already open when the page asks for its first view.
+    if ((prev?.phase ?? "empty") === "empty" && view.phase !== "empty") setScreen((s) => (s === "start" ? "content" : s));
     if (view.phase === "empty" && screen !== "start") setScreen("start");
     last.current = view;
   }, [view, screen]);
 
   useEffect(() => on("job", (j) => setJob((s) => (s ? { ...s, progress: j } : s))), []);
+
+  // A host call nobody waits for (a button's onClick) failed: say so instead of doing nothing.
+  const [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => {
+    const fn = (e: PromiseRejectionEvent) => { e.preventDefault(); setFailed((e.reason as Error)?.message ?? String(e.reason)); };
+    addEventListener("unhandledrejection", fn);
+    return () => removeEventListener("unhandledrejection", fn);
+  }, []);
+  useEffect(() => setFailed(null), [screen]);
+  useEffect(() => {
+    if (!failed) return;
+    const timer = setTimeout(() => setFailed(null), 8000);
+    return () => clearTimeout(timer);
+  }, [failed]);
 
   const retry = useRef<() => void>(() => {});
 
@@ -68,7 +83,7 @@ export function App() {
     const keys = async (e: KeyboardEvent) => {
       if (!view || job || settings) return;
       const k = e.key.toLowerCase();
-      if (e.ctrlKey && k === "o") { e.preventDefault(); await pickFolder(); }
+      if (e.ctrlKey && k === "o") { e.preventDefault(); await pickFolder(screen === "start"); }
       else if (e.ctrlKey && k === "s") { e.preventDefault(); if (view.phase !== "empty") await save(view); }
       else if (e.ctrlKey && k === "b") { e.preventDefault(); if (view.capacity?.fits && !view.editor?.blocking) view.drives.some((d) => d.ready) ? burn() : await exportIso(); }
       else if (e.ctrlKey && k === "z" && !isTyping(e)) { e.preventDefault(); await call("undo"); }
@@ -76,7 +91,7 @@ export function App() {
     };
     addEventListener("keydown", keys);
     return () => removeEventListener("keydown", keys);
-  }, [view, job, settings, exportIso, burn]);
+  }, [view, screen, job, settings, exportIso, burn]);
 
   if (!view) return null;
 
@@ -93,8 +108,8 @@ export function App() {
     <>
       <div className={screen === "start" ? css.appGlow : css.app} inert={!!job || settings}>
         <div key={screen} className={css.screen}>{body}</div>
-        {view.error && <div role="alert" className={css.error}>{t("builder.error")}: {view.error}</div>}
       </div>
+      {(failed ?? view.error) && <div role="alert" className={css.error}>{t("builder.error")}: {failed ?? view.error}</div>}
       {settings && <Settings view={view} close={() => setSettings(false)} />}
       {job && <JobDialog view={view} job={job} close={() => setJob(null)} again={() => retry.current()} />}
     </>

@@ -34,8 +34,8 @@ function send<T>(message: (id: string) => void): Promise<T> {
 
 export const call = <T = void>(method: string, params?: object) => send<T>((id) => wv!.postMessage({ id, method, params }));
 
-/** Dropped files and folders: only the host can read their paths. */
-export const drop = (files: FileList) => send<string[]>((id) => wv!.postMessageWithAdditionalObjects({ id, method: "content.drop" }, files));
+/** Dropped files and folders: only the host can read their paths. `fresh` starts a new disc with them. */
+export const drop = (files: FileList, fresh = false) => send<string[]>((id) => wv!.postMessageWithAdditionalObjects({ id, method: "content.drop", params: { fresh } }, files));
 
 export function on(event: "state", fn: (v: View) => void): () => void;
 export function on(event: "job", fn: (j: Job) => void): () => void;

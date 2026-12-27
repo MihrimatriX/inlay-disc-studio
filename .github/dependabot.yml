@@ -1,0 +1,22 @@
+# Weekly, grouped: one pull request per ecosystem, tested by ci.yml. Security fixes come on their own as they are published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups: { npm: { patterns: ["*"] } }
+    ignore:
+      # The Node typings follow the Node LTS that CI builds with.
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: weekly }
+    groups: { nuget: { patterns: ["*"] } }
+    ignore:
+      - { dependency-name: FluentAssertions, versions: [">=8"] } # commercial licence (ADR 0002)
+      - { dependency-name: System.Security.Cryptography.ProtectedData, versions: [">=11"] } # follows .NET 10
+      - { dependency-name: VideoLAN.LibVLC.Windows, versions: [">=4"] } # LibVLCSharp 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }

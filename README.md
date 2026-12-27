@@ -35,12 +35,12 @@ scripts/                          generators, screenshots, probes, packaging
 | What | Version / where | Notes |
 |---|---|---|
 | Windows | 10 22H2 or 11 | IMAPI2 and WebView2 are Windows-only |
-| .NET SDK | 10.0.402 (`global.json`) | |
-| Node.js | 22 or newer | `npm ci` installs the exact versions in `package-lock.json` |
+| .NET SDK | 10.0.405 (`global.json`) | |
+| Node.js | 22.19 or newer (CI uses 24 LTS) | `npm ci` installs the exact versions in `package-lock.json` |
 | Visual Studio Build Tools | "Desktop development with C++" | NativeAOT links `Baslat.exe` with the MSVC linker; `vswhere.exe` must be on `PATH` (see below) |
 | WebView2 Runtime | evergreen | preinstalled on Windows 11 |
 | FFmpeg | BtbN `ffmpeg-n8.1.3-27-g8dca1586f4-win64-lgpl-shared-8.1` (release `autobuild-2026-10-31-12-59`) in `tools/ffmpeg` | or set `INLAY_FFMPEG_DIR` to a folder with `ffmpeg.exe`/`ffprobe.exe`. **LGPL build only** (ADR 0008) |
-| LibVLC | NuGet `VideoLAN.LibVLC.Windows` 3.0.23 | restored to `%USERPROFILE%\.nuget\packages` by `dotnet restore`; or set `INLAY_LIBVLC_DIR` |
+| LibVLC | NuGet `VideoLAN.LibVLC.Windows` 3.0.24 | restored to `%USERPROFILE%\.nuget\packages` by `dotnet restore`; or set `INLAY_LIBVLC_DIR` |
 | Windows SDK | 10.0.26100 | only for signing the installer (`signtool`) |
 
 FFmpeg, as CI fetches it:

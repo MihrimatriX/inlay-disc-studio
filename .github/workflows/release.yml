@@ -12,11 +12,11 @@ jobs:
   setup:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { global-json-file: global.json }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run build
       - name: FFmpeg (LGPL build)
@@ -26,7 +26,9 @@ jobs:
         run: |
           gh release download "$FFMPEG_TAG" --repo BtbN/FFmpeg-Builds -p "$FFMPEG_NAME.zip" -p checksums.sha256 -D tools/dl
           (cd tools/dl && grep "$FFMPEG_NAME.zip" checksums.sha256 | sha256sum -c -)
-          unzip -q tools/dl/*.zip -d tools && mv "tools/$FFMPEG_NAME" tools/ffmpeg
+          # Windows' own bsdtar: the runner image no longer has unzip, and Git's tar cannot read zip files.
+          "$SYSTEMROOT/System32/tar.exe" -xf "tools/dl/$FFMPEG_NAME.zip" -C tools
+          mv "tools/$FFMPEG_NAME" tools/ffmpeg
       - name: Launcher (NativeAOT)
         shell: pwsh
         run: dotnet publish src/Inlay.Launcher -c Release -o artifacts/launcher

@@ -116,6 +116,7 @@ export function JobDialog({ view, job, close, again }: { view: View; job: JobSta
           </>}
           {job.done && <>
             <button className={ui.secondary} onClick={close}>{t("builder.job.close")}</button>
+            {job.kind === "iso" && <button className={ui.primary} onClick={() => call("iso.reveal")}>{t("builder.job.reveal")}</button>}
             {job.kind === "burn" && <button className={ui.primary} onClick={() => { close(); again(); }}>{t("builder.job.another")}</button>}
           </>}
         </div>
