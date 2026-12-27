@@ -4,7 +4,7 @@
 // Prints a JSON report (axe-core violations per screen, keyboard reach). Usage:
 //   node scripts/builder-shot.mjs <Inlay.exe> <sourceFolder> <outDir>
 import { chromium } from "playwright-core";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -13,16 +13,40 @@ const [exe, source, outDir] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "inlay-builder-"));
 const port = 9600 + Math.floor(Math.random() * 150);
-const child = spawn(exe, [], { env: { ...process.env, INLAY_ROOT: root, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, stdio: "ignore" });
+const child = spawn(exe, [], { env: { ...process.env, INLAY_ROOT: root, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` }, stdio: ["ignore", "pipe", "pipe"] });
+let output = "";
+for (const stream of [child.stdout, child.stderr]) stream.on("data", (d) => { output += d; });
+child.on("error", (e) => { output += e; });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const axe = fs.readFileSync(path.join(import.meta.dirname, "..", "node_modules", "axe-core", "axe.min.js"), "utf8");
 
+// Why the page did not open: did the app end, which windows it shows, and did WebView2 start with the debugging port.
+function why(browser, last) {
+  const ps = `Get-Process Inlay -ErrorAction SilentlyContinue | Format-List Id, Responding, MainWindowTitle
+    Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' AND CommandLine LIKE '%--embedded-browser-webview=1%'" | Select-Object -First 1 -ExpandProperty CommandLine
+    Get-WinEvent -FilterHashtable @{ LogName='Application'; Level=2; StartTime=(Get-Date).AddMinutes(-3) } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object Message`;
+  const system = spawnSync("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 30000 });
+  return [
+    `exit code: ${child.exitCode ?? "still running"}`,
+    `CDP: ${browser ? "connected; pages: " + browser.contexts().flatMap((c) => c.pages()).map((p) => p.url()).join(", ") : last}`,
+    `data folder: ${fs.readdirSync(root, { recursive: true }).slice(0, 20).join(", ")}`,
+    `output: ${output.trim()}`,
+    system.stdout, system.stderr,
+  ].join("\n");
+}
+
 const report = {};
 try {
-  let browser;
-  for (let i = 0; i < 120 && !browser; i++) { try { browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`); } catch { await wait(250); } }
-  let page;
-  for (let i = 0; i < 400 && !page; i++) { page = browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().startsWith("https://app.inlay/")); if (!page) await wait(250); }
+  let browser, page, last;
+  const deadline = Date.now() + 90000;
+  while (!page && child.exitCode === null && Date.now() < deadline) {
+    try {
+      browser ??= await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+      page = browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().startsWith("https://app.inlay/"));
+    } catch (e) { last = e.message; }
+    if (!page) await wait(250);
+  }
+  if (!page) throw new Error(`the builder page did not open\n${why(browser, last)}`);
   await page.waitForSelector("nav");
   await page.evaluate(() => document.fonts.ready);
   await wait(600);
@@ -78,5 +102,6 @@ try {
 } finally {
   child.kill();
   await wait(500);
-  fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  // A WebView2 process that is slow to end keeps files open; that must not replace the real error.
+  try { fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) { console.error(e.message); }
 }
