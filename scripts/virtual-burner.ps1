@@ -4,7 +4,12 @@ param([string] $Distro = "Ubuntu-24.04")
 $ErrorActionPreference = "Stop"
 $env:WSL_UTF8 = "1"
 if ((wsl --list --quiet) -notcontains $Distro) {
-    wsl --install --distribution $Distro --no-launch --web-download
+    # The list of distributions and the image come from the network, which sometimes answers 503.
+    for ($try = 1; $try -le 4; $try++) {
+        wsl --install --distribution $Distro --no-launch --web-download
+        if ($LASTEXITCODE -eq 0) { break }
+        Start-Sleep (15 * $try)
+    }
     if ($LASTEXITCODE -ne 0) { throw "WSL could not install $Distro" }
 }
 # WSL stops a distribution, and tgtd with it, once nothing holds it open.
