@@ -234,14 +234,15 @@ public static class Burner
     static extern void SHCreateStreamOnFileEx(string file, int mode, int attributes, bool create, IStream? template, out IStream stream);
 
     // ---------------- IMAPI2 event sinks ----------------
+    // Dual, as in imapi2.h: declared as dispatch-only they are never called, so a burn shows no progress and cannot be cancelled.
 
-    [ComImport, Guid("2735413C-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    [ComImport, Guid("2735413C-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface DDiscFormat2DataEvents
     {
         [DispId(0x200)] void Update([MarshalAs(UnmanagedType.IDispatch)] object sender, [MarshalAs(UnmanagedType.IDispatch)] object progress);
     }
 
-    [ComImport, Guid("2735413A-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+    [ComImport, Guid("2735413A-7F64-5B0F-8F00-5D77AFBE261E"), InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface DDiscFormat2EraseEvents
     {
         [DispId(0x200)] void Update([MarshalAs(UnmanagedType.IDispatch)] object sender, int elapsedSeconds, int estimatedTotalSeconds);
