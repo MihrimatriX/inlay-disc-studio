@@ -9,7 +9,8 @@ if ((wsl --list --quiet) -notcontains $Distro) {
 }
 # WSL stops a distribution, and tgtd with it, once nothing holds it open.
 Start-Process wsl -ArgumentList "-d", $Distro, "-u", "root", "--", "sleep", "infinity" -WindowStyle Hidden
-(Get-Content -Raw (Join-Path $PSScriptRoot "virtual-burner.sh")).Replace("`r", "") | wsl -d $Distro -u root -- sh
+# PowerShell ends what it pipes with CR LF, which sh would take for a command.
+Get-Content -Raw (Join-Path $PSScriptRoot "virtual-burner.sh") | wsl -d $Distro -u root -- sh -c "tr -d '\r' | sh"
 if ($LASTEXITCODE -ne 0) { throw "tgt did not start" }
 $address = (wsl -d $Distro -u root -- hostname -I).Trim().Split(" ")[0]
 

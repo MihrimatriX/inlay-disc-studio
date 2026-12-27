@@ -65,9 +65,16 @@ public static class MediaFixtures
         if (File.Exists(path)) return path;
         Directory.CreateDirectory(Dir);
         // Inlay.Launcher.Player.Tests links this file and runs in parallel in its own process, so the lock above does
-        // not cover it: each process writes its own temp file, and whoever comes second keeps the first one's copy.
-        var tmp = $"{path}.{Environment.ProcessId}.tmp{Path.GetExtension(name)}";
-        Ffmpeg($"-v error -y {recipe} \"{tmp}\"");
+        // not cover it: see Publish.
+        return Publish(path, tmp => Ffmpeg($"-v error -y {recipe} \"{tmp}\""));
+    }
+
+    /// <summary>Writes a temp file of its own and renames it, so another process or thread never meets a half-written or
+    /// locked fixture; whoever comes second keeps the first one's copy.</summary>
+    static string Publish(string path, Action<string> write)
+    {
+        var tmp = $"{path}.{Guid.NewGuid():N}.tmp{Path.GetExtension(path)}";
+        write(tmp);
         try { File.Move(tmp, path); }
         catch (IOException) when (File.Exists(path)) { File.Delete(tmp); }
         return path;
@@ -77,8 +84,7 @@ public static class MediaFixtures
     {
         Directory.CreateDirectory(Dir);
         var p = Path.Combine(Dir, name);
-        if (!File.Exists(p)) File.WriteAllText(p, content());
-        return p;
+        return File.Exists(p) ? p : Publish(p, tmp => File.WriteAllText(tmp, content()));
     }
 
     public static string Ffmpeg(string args) => Exec(MediaTools.FfmpegPath, args);
