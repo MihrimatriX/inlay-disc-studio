@@ -1,7 +1,15 @@
 # Inlay Disc Studio
 
-*Film, müzik, fotoğraf, oyun ve program klasörlerinden kendi menüsüyle açılan CD/DVD'ler hazırlayan Windows uygulaması.
-Kullanıcı rehberi: [docs/user-guide.md](docs/user-guide.md).*
+[![ci](https://github.com/MihrimatriX/inlay-disc-studio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MihrimatriX/inlay-disc-studio/actions/workflows/ci.yml)
+[![disc](https://github.com/MihrimatriX/inlay-disc-studio/actions/workflows/disc.yml/badge.svg?branch=main)](https://github.com/MihrimatriX/inlay-disc-studio/actions/workflows/disc.yml)
+
+**[Website](https://mihrimatrix.github.io/inlay-disc-studio/en/) ·
+[Download for Windows](https://github.com/MihrimatriX/inlay-disc-studio/releases/latest/download/InlaySetup.exe) ·
+[Türkçe tanıtım](https://mihrimatrix.github.io/inlay-disc-studio/) · [Kullanım rehberi](docs/user-guide.md)**
+
+*Film, müzik, fotoğraf, oyun ve program klasörlerinden kendi menüsüyle açılan CD/DVD'ler hazırlayan Windows uygulaması.*
+
+![A folder becomes a disc with its own full-screen menu](site/img/og.jpg)
 
 Inlay turns folders into discs that open with their own full-screen menu. The **builder** (`Inlay.exe`, WPF +
 WebView2 + React) analyses the content, finds metadata, prepares media so it plays everywhere, renders a Liquid
@@ -145,9 +153,10 @@ removes. A tag `vX.Y.Z` runs `.github/workflows/release.yml`, which builds it an
 
 ## Website
 
-`site/` is the product page. `node scripts/build-site.mjs --repo owner/name` builds it into `artifacts/site`, and
-`.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main` that touches it. Its download button
-points at the latest release's `InlaySetup.exe`.
+`site/` is the product page: Turkish at the root, English in `site/en/`; change both together. `node scripts/build-site.mjs
+--repo owner/name` builds it into `artifacts/site`, and `.github/workflows/pages.yml` publishes it to GitHub Pages on every
+push to `main` that touches it and after every release. Its download button points at the latest release's `InlaySetup.exe`,
+and the version beside it is that release's.
 
 ## Licences
 

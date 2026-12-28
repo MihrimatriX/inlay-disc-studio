@@ -1,10 +1,10 @@
 name: pages
 # The product site (site/) on GitHub Pages: built with scripts/build-site.mjs, which fills in this repository's name,
-# the version and the "latest release" download link.
+# the latest release's version and its download link. release.yml runs it again after each release.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "scripts/build-site.mjs", "Directory.Build.props", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +19,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: node scripts/build-site.mjs
-        env: { GITHUB_REPOSITORY: "${{ github.repository }}" }
+      - run: RELEASE_TAG=$(gh release view --json tagName -q .tagName) node scripts/build-site.mjs
+        env: { GH_TOKEN: "${{ github.token }}" }
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: artifacts/site }

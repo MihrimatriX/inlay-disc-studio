@@ -8,6 +8,7 @@ on:
     tags: ["v*.*.*"]
 permissions:
   contents: write
+  actions: write # starts pages.yml
 jobs:
   setup:
     runs-on: windows-latest
@@ -38,7 +39,7 @@ jobs:
           SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
           INLAY_SIGN_PASSWORD: ${{ secrets.SIGN_PASSWORD }}
         run: |
-          $version = "${{ github.ref_name }}".TrimStart("v")
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
           if ($env:SIGN_PFX_BASE64) {
             $pfx = Join-Path $env:RUNNER_TEMP "sign.pfx"
             [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
@@ -48,8 +49,12 @@ jobs:
           Copy-Item "artifacts/InlaySetup-$version.exe" artifacts/InlaySetup.exe
       - name: Release
         shell: pwsh
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", SIGNED: "${{ secrets.SIGN_PFX_BASE64 != '' }}" }
         run: |
-          $signed = if ("${{ secrets.SIGN_PFX_BASE64 }}") { "İmzalı." } else { "Bu sürüm imzasız: Windows SmartScreen çalıştırmadan önce sorar (Ek bilgi › Yine de çalıştır)." }
-          $notes = "Windows 10/11 için kurulum dosyası. Yönetici izni gerekmez. $signed`n`nDeğişiklikler: CHANGELOG.md"
-          gh release create "${{ github.ref_name }}" artifacts/InlaySetup.exe --title "Inlay Disc Studio ${{ github.ref_name }}" --notes $notes
+          $signed = if ($env:SIGNED -eq "true") { "İmzalı." } else { "Bu sürüm imzasız: Windows SmartScreen çalıştırmadan önce sorar (Ek bilgi › Yine de çalıştır)." }
+          $notes = "Windows 10/11 için kurulum dosyası. Yönetici izni gerekmez. $signed`n`nDeğişiklikler: [CHANGELOG.md](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md)"
+          gh release create $env:GITHUB_REF_NAME artifacts/InlaySetup.exe --title "Inlay Disc Studio $env:GITHUB_REF_NAME" --notes $notes
+          if ($LASTEXITCODE -ne 0) { throw "the release was not created" }
+      # A release made with the workflow's own token starts no other workflow, so the site is told to pick up the version.
+      - run: gh workflow run pages.yml --ref main
+        env: { GH_TOKEN: "${{ github.token }}" }

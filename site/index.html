@@ -3,110 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inlay Disc Studio — Kendi menüsüyle açılan diskler</title>
+<title>Inlay Disc Studio — Kendi menüsüyle açılan CD ve DVD'ler</title>
 <meta name="description" content="Film, müzik, fotoğraf, oyun ve program klasörlerinden kendi menüsüyle açılan CD ve DVD'ler hazırlayan ücretsiz Windows uygulaması.">
+<meta name="theme-color" content="#0f1013">
+<link rel="canonical" href="%URL%/">
+<link rel="alternate" hreflang="tr" href="%URL%/">
+<link rel="alternate" hreflang="en" href="%URL%/en/">
+<link rel="alternate" hreflang="x-default" href="%URL%/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="%URL%/">
 <meta property="og:title" content="Inlay Disc Studio">
 <meta property="og:description" content="Klasörünü, takılınca kendi menüsüyle açılan bir diske dönüştür.">
-<meta property="og:image" content="img/disk-t1-film.jpg">
+<meta property="og:image" content="%URL%/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
 
 <header class="top">
-  <a class="brand" href="#"><span class="mini-disc" aria-hidden="true"></span>Inlay Disc Studio</a>
+  <a class="brand" href="./"><span class="mini-disc" aria-hidden="true"></span>Inlay Disc Studio</a>
   <nav aria-label="Sayfa">
+    <a href="#hazirla">Nasıl çalışır</a>
     <a href="#neler">Neler yapar</a>
-    <a href="#dene">Nasıl denerim</a>
+    <a href="#dene">Dene</a>
     <a href="#sss">Sorular</a>
     <a href="https://github.com/%REPO%">GitHub</a>
+    <a class="lang" href="en/" hreflang="en" lang="en">English</a>
   </nav>
 </header>
 
 <main id="icerik">
   <section class="hero">
-    <div class="hero-text">
-      <h1>Klasörünü, takılınca <span class="accent">kendi menüsüyle</span> açılan bir diske dönüştür.</h1>
-      <p class="lead">Film, dizi, albüm, fotoğraf, oyun ya da program… Inlay afişleri ve bilgileri bulur, dosyaları her
-        bilgisayarda açılacak hale getirir, sinema salonu gibi bir menü hazırlar ve diske yazar. Diski takan kişi tek tuşla izler,
-        dinler ya da kurar.</p>
+    <h1>Klasörünü, takılınca <span class="accent">kendi menüsüyle</span> açılan bir diske dönüştür.</h1>
+    <div class="hero-side">
+      <p class="lead">Inlay afişleri ve bilgileri bulur, dosyaları her bilgisayarda açılacak hale getirir, tam ekran bir menü
+        hazırlar ve diske yazar. Diski takan kişi tek tuşla izler, dinler ya da kurar.</p>
       <div class="cta">
         <a class="primary" href="%DOWNLOAD%"><span class="dl" aria-hidden="true"></span>Windows için indir</a>
         <a class="secondary" href="#dene">Nasıl denerim?</a>
       </div>
-      <p class="meta">Ücretsiz · Windows 10 ve 11 · Sürüm %VERSION% · Yönetici izni gerekmez</p>
-    </div>
-    <figure class="hero-shot window">
-      <img src="img/03-disk-menusu.jpg" alt="Inlay'in Disk menüsü ekranı: solda filmin tam ekran menü önizlemesi, sağda şablon, disk adı ve simge ayarları." width="1280" height="761">
-    </figure>
-  </section>
-
-  <section id="neler" class="band">
-    <h2>Diski takan kişi bunu görür</h2>
-    <p class="section-lead">Gerçek afiş ve fotoğraflar tam ekran gelir; arayüz neredeyse görünmez. Ok tuşları, kumanda ya da fareyle gezilir.</p>
-    <div class="discs">
-      <figure><img src="img/disk-t1-film.jpg" alt="Film diski: tam ekran sahne, sol altta film adı, İzle ve Bölümler düğmeleri." loading="lazy" width="1280" height="720"><figcaption><b>Film ve dizi</b> Kaldığın yerden devam, bölümler, altyazı ve ses dili.</figcaption></figure>
-      <figure><img src="img/disk-t2-muzik.jpg" alt="Müzik diski: büyük albüm kapağı ve parça listesi." loading="lazy" width="1280" height="720"><figcaption><b>Müzik</b> Kapak, parça listesi, karışık çalma, şarkı sözleri.</figcaption></figure>
-      <figure><img src="img/disk-t3-fotograf.jpg" alt="Fotoğraf diski: açık zeminli mozaik galeri." loading="lazy" width="1280" height="720"><figcaption><b>Fotoğraf</b> Mozaik galeri ve müzikli slayt gösterisi.</figcaption></figure>
-      <figure><img src="img/disk-t4-oyun.jpg" alt="Oyun diski: tam ekran oyun görseli, uyumluluk satırı, Kur ve Kurmadan oyna düğmeleri." loading="lazy" width="1280" height="720"><figcaption><b>Oyun ve program</b> Tek tuşla kurulum; "bu bilgisayarda çalışır mı" satırı.</figcaption></figure>
+      <p class="meta">Ücretsiz · Windows 10 ve 11 · Sürüm %VERSION%</p>
     </div>
   </section>
 
-  <section class="steps-band">
+  <section class="stage" aria-labelledby="stage-title">
+    <h2 id="stage-title" class="sr">Diski takan kişinin gördüğü menüler</h2>
+    <fieldset class="kinds">
+      <legend class="sr">Disk türü</legend>
+      <label><input type="radio" name="kind" id="k-film" checked><span>Film ve dizi</span></label>
+      <label><input type="radio" name="kind" id="k-music"><span>Müzik</span></label>
+      <label><input type="radio" name="kind" id="k-photo"><span>Fotoğraf</span></label>
+      <label><input type="radio" name="kind" id="k-game"><span>Oyun ve program</span></label>
+    </fieldset>
+    <div class="screens">
+      <span class="disc" aria-hidden="true"></span>
+      <figure class="s-film"><img src="img/disk-t1-film.jpg" alt="Film diski menüsü: tam ekran sahne, sol altta film adı, İzle ve Bölümler düğmeleri." width="1280" height="720" fetchpriority="high"><figcaption>Kaldığın yerden devam, bölümler, altyazı ve ses dili.</figcaption></figure>
+      <figure class="s-music"><img src="img/disk-t2-muzik.jpg" alt="Müzik diski menüsü: büyük albüm kapağı, Çal ve Karışık çal düğmeleri, parça listesi." width="1280" height="720"><figcaption>Kapak, parça listesi, karışık çalma ve şarkı sözleri.</figcaption></figure>
+      <figure class="s-photo"><img src="img/disk-t3-fotograf.jpg" alt="Fotoğraf diski menüsü: açık zeminde mozaik galeri ve Slayt gösterisi düğmesi." width="1280" height="720"><figcaption>Mozaik galeri ve müzikli slayt gösterisi.</figcaption></figure>
+      <figure class="s-game"><img src="img/disk-t4-oyun.jpg" alt="Oyun diski menüsü: tam ekran görsel, &quot;Bu bilgisayarda çalışır&quot; satırı, Kur ve Kurmadan oyna düğmeleri." width="1280" height="720"><figcaption>Tek tuşla kurulum ve "bu bilgisayarda çalışır mı" satırı.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="hazirla" class="band">
     <h2>Hazırlaması dört adım</h2>
     <ol class="steps">
       <li>
-        <img src="img/01-baslangic.jpg" alt="Başlangıç ekranı: yanardöner disk görseli, Klasör seç düğmesi ve sürücü durumu." loading="lazy" width="1280" height="761">
+        <img src="img/01-baslangic.jpg" alt="Başlangıç ekranı: solda disk türleri, ortada disk görseli ve Klasör seç düğmesi." loading="lazy" width="1100" height="744">
         <h3>Klasörü bırak</h3>
         <p>Ne olduğunu Inlay kendisi anlar: film, dizi, albüm, galeri ya da program.</p>
       </li>
       <li>
-        <img src="img/02-disk-icerigi.jpg" alt="Disk içeriği ekranı: film, fragman, ekstra ve altyazı satırları; altta doluluk cetveli." loading="lazy" width="1280" height="761">
+        <img src="img/02-disk-icerigi.jpg" alt="Disk içeriği ekranı: film, fragman, ekstra ve altyazı satırları; altta doluluk cetveli." loading="lazy" width="1100" height="744">
         <h3>İçeriğe göz at</h3>
-        <p>Afiş ve bilgiler bulunur. Diske sığmazsa ne yapacağını Inlay söyler: "DVD DL kullan", "Fragmanı çıkar".</p>
+        <p>Afiş ve bilgiler yerine oturur. Diske sığmazsa ne yapabileceğini söyler: "DVD DL kullan", "Fragmanı çıkar".</p>
       </li>
       <li>
-        <img src="img/03-disk-menusu.jpg" alt="Disk menüsü ekranı: canlı önizleme ve şablon seçimi." loading="lazy" width="1280" height="761">
+        <img src="img/03-disk-menusu.jpg" alt="Disk menüsü ekranı: solda canlı önizleme, sağda şablon, disk adı ve simge ayarları." loading="lazy" width="1100" height="744">
         <h3>Menüyü seç</h3>
-        <p>Canlı önizleme, diske giden menünün kendisidir. Şablon, renkler, disk adı ve simgesi.</p>
+        <p>Önizleme, diske giden menünün kendisidir. Şablonu, renkleri, disk adını ve simgesini değiştir.</p>
       </li>
       <li>
-        <img src="img/05-kod.jpg" alt="HTML olarak düzenle ekranı: solda şablon kodu, sağda canlı önizleme, altta veri ve uyarılar." loading="lazy" width="1280" height="761">
-        <h3>Diske yaz</h3>
-        <p>Yazdıktan sonra her dosya geri okunup kontrol edilir. İstersen menüyü HTML ile baştan tasarla.</p>
+        <img src="img/05-kod.jpg" alt="HTML olarak düzenle ekranı: solda şablon kodu, sağda canlı önizleme, altta veri ve uyarılar." loading="lazy" width="1100" height="744">
+        <h3>Yaz ya da ISO olarak kaydet</h3>
+        <p>Yazdıktan sonra her dosya geri okunup kontrol edilir. İstersen önce menüyü HTML ile baştan tasarla.</p>
       </li>
     </ol>
   </section>
 
-  <section class="band">
+  <section id="neler" class="band">
     <h2>Neler yapar?</h2>
-    <ul class="features">
-      <li><b>Her dosya oynasın</b>Gerekirse videoyu her bilgisayarda açılacak biçime getirir; olmuyorsa diske küçük bir oynatıcı ekler (HEVC, DTS, MKV…).</li>
-      <li><b>Afiş ve bilgiler</b><code>.nfo</code> dosyaları, TMDB, IGDB, Steam ve SteamGridDB'den; bulunamazsa sen yazarsın.</li>
-      <li><b>Oyun ve program diskleri</b>Kurulum, sessiz ön gereksinimler, "8 GB bellek önerilir" gibi uyarılar, birden çok programı seçerek kurma.</li>
-      <li><b>Disk menüsü internete çıkmaz</b>Menü yalnızca diskteki dosyaları açar; Inlay hiçbir kullanım verisi göndermez.</li>
-      <li><b>Kontrol edilmiş yazma</b>SHA-256 doğrulama, okuma hızı grafiği, CD / DVD / DVD DL, uyku engelleme.</li>
-      <li><b>Araçlar</b>ISO olarak kaydet, ISO kalıbı yaz, yeniden yazılabilir diski sil, veri diskini kopyala.</li>
-      <li><b>Kumanda ve oyun kolu</b>TV'ye bağlı bilgisayarda kanepeden gezilebilen menüler.</li>
-      <li><b>WebView2 yoksa bile</b>Disk tarayıcıda açılan sade bir menüyle (<code>Menu.html</code>) yine kullanılabilir.</li>
-    </ul>
+    <dl class="features">
+      <div><dt>Her dosya oynasın</dt><dd>Gerekirse videoyu her bilgisayarda açılacak biçime getirir; olmuyorsa diske küçük bir oynatıcı ekler (HEVC, DTS, MKV…).</dd></div>
+      <div><dt>Afiş, bilgi ve puanlar</dt><dd><code>.nfo</code> dosyaları, TMDB, OMDb, fanart.tv, IGDB, Steam ve SteamGridDB'den gelir; bulunamazsa sen yazarsın.</dd></div>
+      <div><dt>Oyun ve program diskleri</dt><dd>Kurulum, sessiz ön gereksinimler, sistem gereksinimleri ve birden çok programı seçerek kurma.</dd></div>
+      <div><dt>İnternete çıkmayan menü</dt><dd>Menü yalnızca diskteki dosyaları açar. Inlay hiçbir kullanım verisi göndermez.</dd></div>
+      <div><dt>Kontrol edilmiş yazma</dt><dd>SHA-256 doğrulama, okuma hızı grafiği, ilerleme ve iptal; yazarken bilgisayar uykuya geçmez.</dd></div>
+      <div><dt>Disk araçları</dt><dd>ISO kalıbı yaz, yeniden yazılabilir diski sil, veri diskini kopyala.</dd></div>
+      <div><dt>Kumanda ve oyun kolu</dt><dd>TV'ye bağlı bilgisayarda kanepeden gezilebilen menüler.</dd></div>
+      <div><dt>Eksik bileşende bile açılır</dt><dd>WebView2 olmayan bilgisayarda disk, tarayıcıda açılan sade bir menüyle (<code>Menu.html</code>) kullanılır.</dd></div>
+    </dl>
+    <table class="specs">
+      <caption class="sr">Teknik bilgiler</caption>
+      <tbody>
+        <tr><th scope="row">Diskler</th><td>CD 700 MB, DVD 4,7 GB, DVD DL 8,5 GB ya da ISO dosyası</td></tr>
+        <tr><th scope="row">Video</th><td>MP4, MKV, AVI, MOV ve daha fazlası; H.264, HEVC, AV1, AC3, DTS</td></tr>
+        <tr><th scope="row">Müzik</th><td>MP3, FLAC, AAC, ALAC, Opus, WAV</td></tr>
+        <tr><th scope="row">Fotoğraf</th><td>JPEG, PNG, HEIC, RAW, TIFF</td></tr>
+        <tr><th scope="row">Altyazı</th><td>SRT, ASS, VTT ve görüntü altyazıları</td></tr>
+        <tr><th scope="row">Dil</th><td>Türkçe ve İngilizce, hem uygulamada hem disk menüsünde</td></tr>
+        <tr><th scope="row">Sistem</th><td>Windows 10 ya da 11, 64 bit; yönetici izni gerekmez</td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="dene" class="band try">
-    <h2>Nasıl denerim?</h2>
+    <h2>Disk yazıcın olmadan da deneyebilirsin</h2>
     <ol class="howto">
-      <li><b>İndir.</b> <a href="%DOWNLOAD%">InlaySetup.exe</a> (yaklaşık 200 MB).</li>
-      <li><b>Çalıştır.</b> Kurulum dosyası henüz imzalı olmadığı için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir:
-        <em>Ek bilgi</em> › <em>Yine de çalıştır</em>. Kurulum yönetici izni istemez, programı kendi kullanıcı klasörüne kurar.</li>
+      <li><b>İndir ve çalıştır.</b> <a href="%DOWNLOAD%">InlaySetup.exe</a> yaklaşık 200 MB. Kurulum dosyası henüz imzalı olmadığı için
+        Windows SmartScreen uyarabilir: <em>Ek bilgi</em> › <em>Yine de çalıştır</em>.</li>
       <li><b>Bir klasör bırak.</b> Elindeki bir film, albüm ya da fotoğraf klasörünü Inlay'in penceresine sürükle.</li>
-      <li><b>Disk yazıcın yoksa sorun değil.</b> <em>ISO olarak kaydet</em> de; oluşan <code>.iso</code> dosyasına çift tıkla. Windows onu
-        sanal bir disk gibi açar, içindeki <code>Baslat.exe</code> menüyü gösterir. Gerçek bir diske yazmak için boş bir CD/DVD tak ve
-        <em>Diske yaz</em>'a bas.</li>
-      <li><b>Kaldırmak istersen:</b> Ayarlar › Uygulamalar › Inlay Disc Studio › Kaldır.</li>
+      <li><b>ISO olarak kaydet.</b> Oluşan <code>.iso</code> dosyasına çift tıkla; Windows onu sanal bir disk gibi açar. İçindeki
+        <code>Baslat.exe</code> menüyü gösterir.</li>
+      <li><b>Gerçek diske yaz.</b> Beğendiysen boş bir CD ya da DVD tak ve <em>Diske yaz</em>'a bas.</li>
     </ol>
-    <p class="note">Ayrıntılı rehber: <a href="https://github.com/%REPO%/blob/main/docs/user-guide.md">Kullanım rehberi</a> ·
-      Geliştiriciler için: <a href="https://github.com/%REPO%#readme">README</a> (kaynaktan derleme, testler, paketleme).</p>
+    <p class="note">Kaldırmak için: Ayarlar › Uygulamalar › Inlay Disc Studio. Ayrıntılar
+      <a href="https://github.com/%REPO%/blob/main/docs/user-guide.md">kullanım rehberinde</a>, kaynaktan derleme
+      <a href="https://github.com/%REPO%#readme">README'de</a>.</p>
   </section>
 
   <section id="sss" class="band faq">
@@ -116,25 +144,23 @@
         tıklayınca "Filmi izle" ya da "Menüyü aç" seçeneği görünür; disk Gezgin'den çift tıklanarak da açılır.</p></details>
     <details><summary>SmartScreen neden uyarıyor?</summary>
       <p>Kurulum dosyası ve disklere giden <code>Baslat.exe</code> henüz bir kod imzalama sertifikasıyla imzalı değil. Windows
-        tanımadığı her yeni programda bu uyarıyı gösterir. Sertifika eklendiğinde uyarı kalkar.</p></details>
-    <details><summary>Hangi dosyaları destekliyor?</summary>
-      <p>Videoda MP4, MKV, AVI, MOV ve daha fazlası (H.264, HEVC, AV1, AC3, DTS…), müzikte MP3, FLAC, AAC, ALAC, Opus, WAV,
-        fotoğrafta JPEG, PNG, HEIC, RAW, TIFF; altyazıda SRT, ASS, VTT ve görüntü altyazıları. Programlarda kurulum dosyaları (EXE, MSI)
-        ve kurulum gerektirmeyen programlar.</p></details>
+        tanımadığı programlarda bu uyarıyı gösterir.</p></details>
     <details><summary>Verilerim bir yere gönderiliyor mu?</summary>
-      <p>Hayır. Inlay yalnızca afiş ve bilgi aramak için, anahtarını girdiğin servislere (TMDB, IGDB, Steam, SteamGridDB) bağlanır.
-        Anahtarlar bilgisayarında şifreli saklanır. Diskteki menü hiçbir ağ isteği yapamaz.</p></details>
+      <p>Hayır. Inlay internete yalnızca afiş ve bilgi aramak için çıkar: Steam mağazasına ve anahtarını girdiğin servislere (TMDB,
+        OMDb, fanart.tv, IGDB, SteamGridDB). Anahtarlar bilgisayarında şifreli saklanır. Diskteki menü hiçbir ağ isteği yapamaz.</p></details>
     <details><summary>Müzik CD'si (CD-DA) ya da DVD-Video yazabiliyor mu?</summary>
-      <p>Hayır. Inlay her bilgisayarda açılan veri diskleri hazırlar. Müzik diskleri de veri diski olarak yazılır ve kendi
-        menüsüyle çalınır.</p></details>
+      <p>Hayır. Inlay bilgisayarda açılan veri diskleri hazırlar; bunlar müzik setinde ya da DVD oynatıcıda çalışmaz. Müzik diskleri de
+        veri diski olarak yazılır ve kendi menüsüyle çalınır.</p></details>
+    <details><summary>Kopya korumalı diskleri kopyalar mı?</summary>
+      <p>Hayır. Disk kopyala yalnızca veri diskleri içindir; müzik CD'leri, DVD-Video ve kopya korumalı diskler kopyalanmaz.</p></details>
   </section>
 </main>
 
 <footer class="foot">
   <p><span class="mini-disc" aria-hidden="true"></span>Inlay Disc Studio · <a href="https://github.com/%REPO%">Kaynak kodu</a> ·
-    <a href="https://github.com/%REPO%/releases">Sürümler</a></p>
-  <p class="small">Birlikte gelenler: FFmpeg (LGPL), LibVLC (LGPL-2.1+), Geist ve Outfit yazı tipleri (SIL OFL 1.1). Sayfadaki örnek
-    görseller Unsplash/Picsum kaynaklıdır.</p>
+    <a href="https://github.com/%REPO%/releases">Sürümler</a> · <a href="https://github.com/%REPO%/issues">Sorun bildir</a></p>
+  <p class="small">Birlikte gelenler: FFmpeg (LGPL), LibVLC (LGPL-2.1+), Geist ve Outfit yazı tipleri (SIL OFL 1.1). Örnek görseller
+    Unsplash ve Picsum kaynaklıdır.</p>
 </footer>
 </body>
 </html>
