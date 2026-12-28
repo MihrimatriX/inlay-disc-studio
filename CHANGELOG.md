@@ -20,6 +20,10 @@
 - All other npm and NuGet packages and the GitHub Actions are at their latest version, except: FluentAssertions 7
   (ADR 0002), ProtectedData 10 and @types/node 24 (they follow .NET 10 and Node LTS), and the FFmpeg pin (below).
 - CI drives the real builder through its screens and keeps the pictures as the `builder-screens` artifact.
+- Website: the four disc menus come first and are switched like a disc menu (arrow keys, no script); an English page, a 404
+  page and a sharing picture; new screenshots here and in the user guide. It showed `Directory.Build.props`' version beside
+  a download of the latest release; now it shows that release's, and a release updates the page.
+- `disc.yml` keeps the setup it tested as the `InlaySetup` artifact for 14 days, to try by hand before a release.
 
 ### Lighter updates while editing, analysis and match feedback
 
