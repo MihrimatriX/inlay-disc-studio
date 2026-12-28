@@ -160,7 +160,8 @@ and the version beside it is that release's.
 
 ## Licences
 
-Inlay's own code is not yet under a published licence. Third-party components it ships:
+Inlay's own code is under the [MIT licence](LICENSE). The sample pictures in `design/img`, `site/img` and the screenshots come
+from Unsplash and Picsum and keep their own terms. Third-party components it ships:
 
 - FFmpeg (BtbN LGPL build; its LICENSE.txt ships beside the binaries)
 - LibVLC (LGPL-2.1-or-later, dynamically linked, notice and text on each disc that uses it)

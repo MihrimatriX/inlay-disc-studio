@@ -134,7 +134,7 @@ h2 { margin: 0 0 12px; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; fon
 
 .foot { max-width: var(--max); margin: 40px auto 0; padding: 28px 20px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .foot p { margin: 0 0 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.small { font-size: 13.5px; color: var(--faint); }
+.foot .small { display: block; font-size: 13.5px; color: var(--faint); }
 
 .missing { max-width: 640px; margin: 0 auto; padding: 14vh 20px; }
 .missing .disc { width: 140px; margin-bottom: 36px; }

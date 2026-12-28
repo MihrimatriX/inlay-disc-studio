@@ -20,6 +20,7 @@
 - All other npm and NuGet packages and the GitHub Actions are at their latest version, except: FluentAssertions 7
   (ADR 0002), ProtectedData 10 and @types/node 24 (they follow .NET 10 and Node LTS), and the FFmpeg pin (below).
 - CI drives the real builder through its screens and keeps the pictures as the `builder-screens` artifact.
+- Inlay's own code is under the MIT licence (`LICENSE`).
 - Website: the four disc menus come first and are switched like a disc menu (arrow keys, no script); an English page, a 404
   page and a sharing picture; new screenshots here and in the user guide. It showed `Directory.Build.props`' version beside
   a download of the latest release; now it shows that release's, and a release updates the page.
