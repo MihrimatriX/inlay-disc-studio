@@ -53,8 +53,17 @@ jobs:
         run: |
           $signed = if ($env:SIGNED -eq "true") { "İmzalı." } else { "Bu sürüm imzasız: Windows SmartScreen çalıştırmadan önce sorar (Ek bilgi › Yine de çalıştır)." }
           $notes = "Windows 10/11 için kurulum dosyası. Yönetici izni gerekmez. $signed`n`nDeğişiklikler: [CHANGELOG.md](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md)"
-          gh release create $env:GITHUB_REF_NAME artifacts/InlaySetup.exe --title "Inlay Disc Studio $env:GITHUB_REF_NAME" --notes $notes
-          if ($LASTEXITCODE -ne 0) { throw "the release was not created" }
+          $title = "Inlay Disc Studio $env:GITHUB_REF_NAME"
+          # A release opened by hand on GitHub's page (as a pre-release) gets the setup and becomes the latest one.
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME artifacts/InlaySetup.exe --clobber
+            if ($LASTEXITCODE -ne 0) { throw "the setup was not uploaded" }
+            gh release edit $env:GITHUB_REF_NAME --title $title --notes $notes --draft=false --prerelease=false --latest
+          } else {
+            gh release create $env:GITHUB_REF_NAME artifacts/InlaySetup.exe --title $title --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "the release was not published" }
       # A release made with the workflow's own token starts no other workflow, so the site is told to pick up the version.
       - run: gh workflow run pages.yml --ref main
         env: { GH_TOKEN: "${{ github.token }}" }
