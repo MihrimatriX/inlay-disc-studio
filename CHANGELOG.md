@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — Clean build, new website
+
+- The app is the same as 0.4.0, built again from a clean checkout.
+- Website: one screen laid out like the card in the back of a CD case. The four disc menus are its track list; the long
+  feature list and questions are left to the user guide. Turkish and English pages, as before.
+
 ## 0.4.0 — New disc, language, safer closing, dependency updates
 
 - Başlangıç starts a new disc: a folder chosen or dropped there used to join the open project, and nothing in the UI
