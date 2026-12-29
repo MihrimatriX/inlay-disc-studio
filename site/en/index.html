@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inlay Disc Studio — CDs and DVDs that open with their own menu</title>
-<meta name="description" content="A free Windows app that turns film, music, photo, game and program folders into CDs and DVDs that open with their own full-screen menu.">
-<meta name="theme-color" content="#0f1013">
+<title>Inlay Disc Studio · CDs and DVDs that open with their own menu</title>
+<meta name="description" content="A free Windows app that turns film, music, photo, game and program folders into CDs and DVDs that open with their own menu.">
+<meta name="theme-color" content="#ff5a1f">
 <link rel="canonical" href="%URL%/en/">
 <link rel="alternate" hreflang="tr" href="%URL%/">
 <link rel="alternate" hreflang="en" href="%URL%/en/">
@@ -24,144 +24,47 @@
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-
-<header class="top">
-  <a class="brand" href="./"><span class="mini-disc" aria-hidden="true"></span>Inlay Disc Studio</a>
-  <nav aria-label="Page">
-    <a href="#make">How it works</a>
-    <a href="#features">Features</a>
-    <a href="#try">Try it</a>
-    <a href="#faq">Questions</a>
-    <a href="https://github.com/%REPO%">GitHub</a>
-    <a class="lang" href="../" hreflang="tr" lang="tr">Türkçe</a>
-  </nav>
-</header>
-
-<main id="content">
-  <section class="hero">
-    <h1>Turn a folder into a disc that opens with <span class="accent">its own menu</span>.</h1>
-    <div class="hero-side">
-      <p class="lead">Inlay finds the posters and details, prepares the files so they open on any PC, builds a full-screen menu and
-        burns the disc. Whoever puts it in can watch, listen or install with one press.</p>
-      <div class="cta">
-        <a class="primary" href="%DOWNLOAD%"><span class="dl" aria-hidden="true"></span>Download for Windows</a>
-        <a class="secondary" href="#try">How do I try it?</a>
-      </div>
-      <p class="meta">Free · Windows 10 and 11 · Version %VERSION%</p>
+<div class="tray">
+  <p class="spine left"><b>Inlay Disc Studio</b><span>%VERSION%</span></p>
+  <main class="card">
+    <nav><a href="https://github.com/%REPO%">GitHub</a><a href="../" hreflang="tr" lang="tr">Türkçe</a></nav>
+    <h1>Turn a folder into a disc that opens with its own menu.</h1>
+    <div class="tracks">
+      <fieldset>
+        <legend class="sr">Kind of disc</legend>
+        <label><input type="radio" name="kind" id="k-film" checked><i>1</i><span>Films and series<small>Resume where you stopped, chapters, subtitles and audio language.</small></span></label>
+        <label><input type="radio" name="kind" id="k-music"><i>2</i><span>Music<small>Cover, track list, shuffle and lyrics.</small></span></label>
+        <label><input type="radio" name="kind" id="k-photo"><i>3</i><span>Photos<small>A mosaic gallery and a slideshow with music.</small></span></label>
+        <label><input type="radio" name="kind" id="k-game"><i>4</i><span>Games and programs<small>One-press setup, and a line that says whether it runs on this PC.</small></span></label>
+      </fieldset>
+      <p class="get"><a href="%DOWNLOAD%">Download for Windows</a><span>Free. Windows 10 and 11, 64-bit. In English and Turkish.</span></p>
     </div>
-  </section>
-
-  <section class="stage" aria-labelledby="stage-title">
-    <h2 id="stage-title" class="sr">The menus people see when they open the disc</h2>
-    <fieldset class="kinds">
-      <legend class="sr">Kind of disc</legend>
-      <label><input type="radio" name="kind" id="k-film" checked><span>Films and series</span></label>
-      <label><input type="radio" name="kind" id="k-music"><span>Music</span></label>
-      <label><input type="radio" name="kind" id="k-photo"><span>Photos</span></label>
-      <label><input type="radio" name="kind" id="k-game"><span>Games and programs</span></label>
-    </fieldset>
     <div class="screens">
-      <span class="disc" aria-hidden="true"></span>
-      <figure class="s-film"><img src="../img/disk-t1-film.jpg" alt="Film disc menu: a full-screen scene with the title at the bottom left and Watch and Chapters buttons (in Turkish)." width="1280" height="720" fetchpriority="high"><figcaption>Resume where you stopped, chapters, subtitles and audio language.</figcaption></figure>
-      <figure class="s-music"><img src="../img/disk-t2-muzik.jpg" alt="Music disc menu: a large album cover, Play and Shuffle buttons and the track list (in Turkish)." width="1280" height="720"><figcaption>Cover, track list, shuffle and lyrics.</figcaption></figure>
-      <figure class="s-photo"><img src="../img/disk-t3-fotograf.jpg" alt="Photo disc menu: a mosaic gallery on a light background with a Slideshow button (in Turkish)." width="1280" height="720"><figcaption>A mosaic gallery and a slideshow with music.</figcaption></figure>
-      <figure class="s-game"><img src="../img/disk-t4-oyun.jpg" alt="Game disc menu: full-screen artwork, a line saying the game runs on this PC, and Install and Play without installing buttons (in Turkish)." width="1280" height="720"><figcaption>One-press setup, and a line that says whether it runs on this PC.</figcaption></figure>
+      <img class="s-film" src="../img/disk-t1-film.jpg" alt="Film disc menu: a full-screen scene, the title, Watch and Chapters buttons (in Turkish)" width="1280" height="720" fetchpriority="high">
+      <img class="s-music" src="../img/disk-t2-muzik.jpg" alt="Music disc menu: album cover, Play and Shuffle buttons, track list (in Turkish)" width="1280" height="720">
+      <img class="s-photo" src="../img/disk-t3-fotograf.jpg" alt="Photo disc menu: a mosaic gallery and a Slideshow button (in Turkish)" width="1280" height="720">
+      <img class="s-game" src="../img/disk-t4-oyun.jpg" alt="Game disc menu: full-screen artwork, Install and Play without installing buttons (in Turkish)" width="1280" height="720">
     </div>
-  </section>
-
-  <section id="make" class="band">
-    <h2>Four steps to a finished disc</h2>
-    <p class="section-lead">The app and the disc menus come in English and Turkish. Some pictures on this page show the Turkish version.</p>
-    <ol class="steps">
-      <li>
-        <img src="../img/01-baslangic.jpg" alt="Start screen: disc kinds on the left, a disc and the Choose folder button in the middle (in Turkish)." loading="lazy" width="1100" height="744">
-        <h3>Drop a folder</h3>
-        <p>Inlay works out what it is: a film, a series, an album, a gallery or a program.</p>
-      </li>
-      <li>
-        <img src="../img/02-disk-icerigi.jpg" alt="Disc content screen: rows for the film, trailer, extra and subtitles, with a capacity ruler below (in Turkish)." loading="lazy" width="1100" height="744">
-        <h3>Check the content</h3>
-        <p>Posters and details fall into place. If it does not fit, Inlay says what would help: "Use DVD DL", or leaving out the trailer.</p>
-      </li>
-      <li>
-        <img src="../img/03-disc-menu-en.jpg" alt="Disc menu screen: a live preview on the left; template, disc name and icon settings on the right." loading="lazy" width="1100" height="744">
-        <h3>Choose the menu</h3>
-        <p>The preview is the menu that goes on the disc. Change the template, colours, disc name and icon.</p>
-      </li>
-      <li>
-        <img src="../img/05-kod.jpg" alt="Edit as HTML screen: template code on the left, live preview on the right, data and warnings below (in Turkish)." loading="lazy" width="1100" height="744">
-        <h3>Burn it or save an ISO</h3>
-        <p>After burning, every file is read back and checked. You can also redesign the whole menu in HTML first.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section id="features" class="band">
-    <h2>What it does</h2>
-    <dl class="features">
-      <div><dt>Every file plays</dt><dd>Converts video to a format any PC opens when needed, or adds a small player to the disc (HEVC, DTS, MKV…).</dd></div>
-      <div><dt>Posters, details and scores</dt><dd>From <code>.nfo</code> files, TMDB, OMDb, fanart.tv, IGDB, Steam and SteamGridDB. If nothing is found, you type them in.</dd></div>
-      <div><dt>Game and program discs</dt><dd>Setup, silent prerequisites, system requirements, and installing several programs in one go.</dd></div>
-      <div><dt>A menu that stays offline</dt><dd>The menu only opens files on the disc. Inlay sends no usage data.</dd></div>
-      <div><dt>Checked burning</dt><dd>SHA-256 verification, a read-speed graph, progress and cancel. The PC stays awake while it burns.</dd></div>
-      <div><dt>Disc tools</dt><dd>Burn an ISO image, erase a rewritable disc, copy a data disc.</dd></div>
-      <div><dt>Remote and gamepad</dt><dd>Menus you can use from the sofa on a PC connected to a TV.</dd></div>
-      <div><dt>Opens even without WebView2</dt><dd>On a PC that lacks it, the disc falls back to a plain menu in the browser (<code>Menu.html</code>).</dd></div>
-    </dl>
-    <table class="specs">
-      <caption class="sr">Technical details</caption>
-      <tbody>
-        <tr><th scope="row">Discs</th><td>CD 700 MB, DVD 4.7 GB, DVD DL 8.5 GB, or an ISO file</td></tr>
-        <tr><th scope="row">Video</th><td>MP4, MKV, AVI, MOV and more; H.264, HEVC, AV1, AC3, DTS</td></tr>
-        <tr><th scope="row">Music</th><td>MP3, FLAC, AAC, ALAC, Opus, WAV</td></tr>
-        <tr><th scope="row">Photos</th><td>JPEG, PNG, HEIC, RAW, TIFF</td></tr>
-        <tr><th scope="row">Subtitles</th><td>SRT, ASS, VTT and image-based subtitles</td></tr>
-        <tr><th scope="row">Languages</th><td>English and Turkish, in the app and in the disc menu</td></tr>
-        <tr><th scope="row">System</th><td>Windows 10 or 11, 64-bit; no administrator rights needed</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section id="try" class="band try">
-    <h2>You can try it without a disc burner</h2>
-    <ol class="howto">
-      <li><b>Download and run.</b> <a href="%DOWNLOAD%">InlaySetup.exe</a> is about 200 MB. It is not signed yet, so Windows SmartScreen
-        may warn you: <em>More info</em> › <em>Run anyway</em>. For English, open <em>Ayarlar</em> (Settings) and change <em>Dil</em>.</li>
-      <li><b>Drop a folder.</b> Drag a film, album or photo folder onto the Inlay window.</li>
-      <li><b>Save as ISO.</b> Double-click the <code>.iso</code> file and Windows opens it like a real disc. <code>Baslat.exe</code>
-        inside it shows the menu.</li>
-      <li><b>Burn a real disc.</b> Happy with it? Put in a blank CD or DVD and burn it from the same screen.</li>
-    </ol>
-    <p class="note">To remove it: Settings › Apps › Inlay Disc Studio. Building from source is covered in the
-      <a href="https://github.com/%REPO%#readme">README</a>; the
-      <a href="https://github.com/%REPO%/blob/main/docs/user-guide.md" hreflang="tr">user guide</a> is in Turkish.</p>
-  </section>
-
-  <section id="faq" class="band faq">
-    <h2>Questions</h2>
-    <details><summary>Why does the disc not open by itself?</summary>
-      <p>Windows 10 and 11 do not start programs from CDs and DVDs on their own, for security. Click the notification that appears
-        when the disc goes in and choose "Watch the movie" or "Open menu", or double-click the disc in File Explorer.</p></details>
-    <details><summary>Why does SmartScreen warn me?</summary>
-      <p>The setup file and the <code>Baslat.exe</code> that goes on each disc are not signed with a code-signing certificate yet.
-        Windows shows this warning for programs it does not know.</p></details>
-    <details><summary>Is any of my data sent anywhere?</summary>
-      <p>No. Inlay goes online only to look up posters and details: the Steam store, and the services you entered a key for (TMDB, OMDb,
-        fanart.tv, IGDB, SteamGridDB). Keys are stored encrypted on your PC. The menu on the disc cannot make network requests.</p></details>
-    <details><summary>Can it make audio CDs (CD-DA) or DVD-Video?</summary>
-      <p>No. Inlay makes data discs that open on a PC; they do not work in a stereo or a DVD player. Music discs are data discs too, and
-        play from their own menu.</p></details>
-    <details><summary>Does it copy protected discs?</summary>
-      <p>No. Disc copy is for data discs only; audio CDs, DVD-Video and copy-protected discs are not copied.</p></details>
-  </section>
-</main>
-
-<footer class="foot">
-  <p><span class="mini-disc" aria-hidden="true"></span>Inlay Disc Studio · <a href="https://github.com/%REPO%">Source code</a> ·
-    <a href="https://github.com/%REPO%/releases">Releases</a> · <a href="https://github.com/%REPO%/issues">Report a problem</a></p>
-  <p class="small">Inlay is open source under the <a href="https://github.com/%REPO%/blob/main/LICENSE">MIT licence</a>.
-    Ships with FFmpeg (LGPL), LibVLC (LGPL-2.1+) and the Geist and Outfit fonts (SIL OFL 1.1). Sample pictures are from Unsplash and Picsum.</p>
-</footer>
+  </main>
+  <p class="spine right" aria-hidden="true"><b>Inlay Disc Studio</b><span>%VERSION%</span></p>
+</div>
+<section class="booklet">
+  <div class="make">
+    <figure><img src="../img/02-disk-icerigi.jpg" alt="Disc content screen: file rows and a capacity bar at the bottom (in Turkish)" loading="lazy" width="1100" height="744"><figcaption>Drop a folder. Inlay sees what it is, finds posters and details, and converts video so it opens on any PC.</figcaption></figure>
+    <figure><img src="../img/03-disc-menu-en.jpg" alt="Disc menu screen: live preview on the left, template and disc settings on the right" loading="lazy" width="1100" height="744"><figcaption>Pick a menu, change its colours and words, or write your own in HTML. Then burn it or save it as an ISO.</figcaption></figure>
+  </div>
+  <dl>
+    <div><dt>No disc burner?</dt><dd>Save it as an ISO. Double-click the file and Windows opens it like a disc; <code>Baslat.exe</code> inside shows the menu.</dd></div>
+    <div><dt>Where it opens</dt><dd>On a Windows PC. It does not play in a stereo or a DVD player.</dd></div>
+    <div><dt>It does not start by itself</dt><dd>Windows does not allow that. Click the notice that appears, or double-click the disc.</dd></div>
+    <div><dt>If Windows warns you</dt><dd>The setup file is not signed. Choose <em>More info, Run anyway</em>.</dd></div>
+  </dl>
+  <footer>
+    <a href="https://github.com/%REPO%/blob/main/docs/user-guide.md">User guide (Turkish)</a>
+    <a href="https://github.com/%REPO%/releases">Releases</a>
+    <a href="https://github.com/%REPO%/issues">Report a problem</a>
+    <p>MIT licensed. Ships with FFmpeg (LGPL), LibVLC (LGPL-2.1+), Geist and Outfit (SIL OFL 1.1). Sample photos are from Unsplash and Picsum.</p>
+  </footer>
+</section>
 </body>
 </html>
